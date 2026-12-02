@@ -789,24 +789,24 @@ function onLand(i){
 })();
 
 
-/* ---------- サイコロのヒント：最初に少しだけ傾けて立体だと見せる ---------- */
-let touched = false;
-function peek(axis, dir){
-  if(touched || anim || dragging || reduce) return;
-  anim = {to: mod(cur + dir, N), axis, dir, p:0, goal:.2, peek:true};
-  setTimeout(()=>{ if(anim && anim.peek) anim.goal = 0; }, 650);
+/* ---------- 自動で回る：3秒ごと。触ったら15秒止まる ---------- */
+const AUTO_MS = 3000, PAUSE_MS = 15000;
+let touched = false, lastTouch = 0, autoAxis = "y";
+function autoTick(){
+  if(reduce || dragging || anim || document.hidden) return;
+  if(document.getElementById("intro")) return;
+  if(document.body.classList.contains("open")) return;
+  if(Date.now() - lastTouch < PAUSE_MS) return;
+  const a = document.activeElement;
+  if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
+  step(1, autoAxis);
+  autoAxis = autoAxis === "y" ? "x" : "y";
 }
-function peekCycle(){
-  if(touched) return;
-  peek("x", 1);
-  setTimeout(()=>peek("y", 1), 1500);
-}
-setTimeout(peekCycle, document.getElementById("intro") ? 8300 : 1300);
-const peekTimer = setInterval(()=>{ touched ? clearInterval(peekTimer) : peekCycle(); }, 7000);
+setInterval(autoTick, AUTO_MS);
 ["wheel","pointerdown","keydown","touchstart"].forEach(t=>addEventListener(t, (ev)=>{
   if(ev.target && ev.target.closest && ev.target.closest("#intro")) return;
+  lastTouch = Date.now();
   if(touched) return; touched = true;
-  if(anim && anim.peek){ anim = null; }
   document.getElementById("hint").classList.add("hide");
 }, {capture:true, passive:true}));
 </script>
