@@ -23,17 +23,30 @@ const IG = 'https://www.instagram.com/anaccelle/';
 
 fs.mkdirSync('songs', { recursive: true });
 const pages = [];
-releases.forEach(([t, d, id, img], i) => {
+// Features / collaborations (text written in our own words; facts from the linked press release)
+const features = [{
+  t: 'Red Umbrella', d: '2026.09.16', id: '182jQ8weyy3VqLsFsTQ3A8', img: '419875076dc22a51878c0cad',
+  artist: 'Stellartree feat. anaccelle', kindEn: 'feature', kindJa: '参加作品',
+  desc: '「Red Umbrella」Stellartree feat. anaccelle（2026年9月16日配信）。MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルに、anaccelleがボーカルとボーカルアレンジで参加。',
+  en: '“Red Umbrella” is the first digital single by Stellartree, a new unit on the MINT SOUNDS LINK label, featuring <a href="../about.html">anaccelle</a> on vocals and vocal arrangement. Released September 16, 2026. An alternative pop track where guitar and ambient textures meet English lyrics, with the nostalgic feel of a city in the rain. Starting from a broken red umbrella, it follows two people who keep walking forward, imperfect as they are. The single also includes an instrumental version.',
+  jaTxt: '「Red Umbrella」は、MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルです。<a href="../about.html">anaccelle</a>がボーカルとボーカルアレンジで参加しています。2026年9月16日配信開始。ギターとアンビエントなサウンドに英語詞の歌声が重なる、雨の街を思わせるノスタルジックなオルタナティブ・ポップ。壊れた赤い傘から始まり、不完全なままでも歩き続ける二人の姿を描いています。カップリングにはインストゥルメンタル版を収録。',
+  links: [['all platforms', 'https://linkco.re/uxNVnHxG'], ['stellartree on x', 'https://x.com/stellartree_x']],
+  press: [['PR TIMES', 'https://prtimes.jp/main/html/rd/p/000000024.000168503.html'], ['livedoor news', 'https://news.livedoor.com/article/detail/32353760/'], ['Dtimes', 'https://dtimes.jp/post-1381874/'], ['entame rush', 'https://entamerush.jp/715355/']]
+}];
+const items = releases.map(([t, d, id, img], i) => ({ t, d, id, img, i }));
+function render(o) {
+  const { t, d, id, img } = o, i = o.i;
   const name = display(t), sl = slug(t), url = `https://anaccelle.com/songs/${sl}.html`;
   const debut = i === releases.length - 1;
-  const kindEn = debut ? 'debut single' : 'single', kindJa = debut ? 'デビューシングル' : 'シングル';
-  const newer = releases[i - 1], older = releases[i + 1];
-  const title = `${name} | anaccelle`;
-  const desc = `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。“${name}” is a ${kindEn} by anaccelle, Japanese American singer songwriter, released ${en(d)}.`;
+  const kindEn = o.kindEn || (debut ? 'debut single' : 'single'), kindJa = o.kindJa || (debut ? 'デビューシングル' : 'シングル');
+  const newer = i === undefined ? null : releases[i - 1], older = i === undefined ? null : releases[i + 1];
+  const artist = o.artist || 'anaccelle';
+  const title = `${name} | ${artist}`;
+  const desc = o.desc || `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。“${name}” is a ${kindEn} by anaccelle, Japanese American singer songwriter, released ${en(d)}.`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'MusicAlbum', name, url,
     albumReleaseType: 'https://schema.org/SingleRelease', datePublished: iso(d), image: IMG(img),
-    byArtist: { '@type': 'MusicGroup', name: 'anaccelle', url: 'https://anaccelle.com/', sameAs: [SPOTIFY_ARTIST, APPLE_ARTIST, IG, YT] },
+    byArtist: o.artist ? { '@type': 'MusicGroup', name: artist } : { '@type': 'MusicGroup', name: 'anaccelle', url: 'https://anaccelle.com/', sameAs: [SPOTIFY_ARTIST, APPLE_ARTIST, IG, YT] },
     sameAs: [AL(id)]
   };
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -101,6 +114,11 @@ releases.forEach(([t, d, id, img], i) => {
   .pn a:last-child{flex-direction:row-reverse;text-align:right}
   .pn img{width:56px;height:56px;border-radius:3px;object-fit:cover}
   .pn small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .press{margin-top:clamp(28px,4vw,44px)}
+  .press h2{font-weight:400;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
+  .press ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:17px}
+  .press a{border-bottom:1px solid #444}
+  .press a:hover{border-color:var(--fg)}
   footer{text-align:center;color:#5f5f5f;font-size:13px;margin-top:40px;letter-spacing:.06em}
   footer a{margin:0 8px}
   @media(max-width:700px){
@@ -126,19 +144,20 @@ releases.forEach(([t, d, id, img], i) => {
       <div>
         <p class="kind">${kindEn}</p>
         <h1>${esc(name)}</h1>
-        <p class="by">anaccelle</p>
+        <p class="by">${esc(artist)}</p>
         <p class="date"><time datetime="${iso(d)}">${d}</time></p>
-        <p class="txt">“${esc(name)}” is a ${kindEn} by <a href="../about.html">anaccelle</a>, a Japanese American singer songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
-        <p class="ja" lang="ja">「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about.html">anaccelle</a>の${kindJa}です。${ja(d)}リリース。</p>
+        ${o.en ? `<p class="txt">${o.en}</p>
+        <p class="ja" lang="ja">${o.jaTxt}</p>` : `<p class="txt">“${esc(name)}” is a ${kindEn} by <a href="../about.html">anaccelle</a>, a Japanese American singer songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
+        <p class="ja" lang="ja">「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about.html">anaccelle</a>の${kindJa}です。${ja(d)}リリース。</p>`}
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
-          <a href="${APPLE_ARTIST}" target="_blank" rel="noopener">apple music ↗</a>
-          <a href="${YT}" target="_blank" rel="noopener">youtube ↗</a>
+          ${(o.links || [['apple music', APPLE_ARTIST], ['youtube', YT]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}
         </div>
       </div>
     </div>
     <div class="player"><iframe src="https://open.spotify.com/embed/album/${id}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${esc(name)} on Spotify"></iframe></div>
-    <nav class="pn">${nav(older, 'previous')}${nav(newer, 'next')}</nav>
+    ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
+    ${o.i === undefined ? '' : `<nav class="pn">${nav(older, 'previous')}${nav(newer, 'next')}</nav>`}
   </article>
   <footer><a href="../">home</a><a href="../about.html">about</a><a href="../news.html">news</a><br>© 2026 anaccelle</footer>
 </main>
@@ -147,7 +166,9 @@ releases.forEach(([t, d, id, img], i) => {
 `;
   fs.writeFileSync(`songs/${sl}.html`, html);
   pages.push(sl);
-});
+}
+items.forEach(render);
+features.forEach(render);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
