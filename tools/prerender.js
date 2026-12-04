@@ -6,14 +6,16 @@ let n=fs.readFileSync('news.html','utf8');
 const dataSrc=n.slice(n.indexOf('const SP_ALBUM'), n.indexOf('const imgURL'));
 const news=new Function(dataSrc+';return news;')();
 const imgURL=v=>v.startsWith('http')?v:'https://i.scdn.co/image/ab67616d00001e02'+v;
+const songSlug=t=>t.toLowerCase().replace(/!/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+const songPage=x=>{const m=x.title.match(/“([^”]+)”/); return (m && (x.type==='release'||x.type==='debut')) ? 'songs/'+songSlug(m[1])+'.html' : null;};
 const items=news.map(x=>`
   <li class="item">
     <a class="thumb" href="${x.links[0][1]}" target="_blank" rel="noopener"><img src="${imgURL(x.img)}" alt="${esc(x.title)}" loading="lazy" width="300" height="300"></a>
     <div>
       <div class="meta"><time datetime="${x.date.replace(/\./g,'-')}">${x.date}</time><span class="tag ${x.type}">${x.type}</span></div>
-      <h2>${esc(x.title)}</h2>
+      <h2>${songPage(x)?`<a href="${songPage(x)}">${esc(x.title)}</a>`:esc(x.title)}</h2>
       <p class="ja" lang="ja">${esc(x.ja)}</p>
-      <div class="acts">${x.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>
+      <div class="acts">${songPage(x)?`<a href="${songPage(x)}">song page →</a>`:''}${x.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>
     </div>
   </li>`).join('');
 n=n.replace(/<ul class="list" id="list">[\s\S]*?<\/ul>/, `<ul class="list" id="list">${items}\n    </ul>`);
