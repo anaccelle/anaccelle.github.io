@@ -172,7 +172,7 @@ features.forEach(render);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
-const base = [['', '1.0'], ['about.html', '0.8'], ['news.html', '0.8']];
+const base = [['', '1.0'], ['about.html', '0.8'], ['news.html', '0.8'], ['visuals.html', '0.7']];
 const urls = base.map(([p, pr]) => `  <url><loc>https://anaccelle.com/${p}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`)
   .concat(pages.map(p => `  <url><loc>https://anaccelle.com/songs/${p}.html</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>`));
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);

@@ -185,7 +185,7 @@
   }
   /* VISUALSの写真（images/visuals.jpg） */
   .face.visuals{padding:0;display:grid;grid-template-columns:44% 1fr;align-items:center}
-  .face.visuals .photo{height:100%;background:#ddd url(images/visuals.jpg?v=1) 50% 40% / cover no-repeat}
+  .face.visuals .photo{display:block;height:100%;background:#ddd url(images/visuals.jpg?v=1) 50% 40% / cover no-repeat}
   .face.visuals .c{padding:30px clamp(24px,4vw,64px);max-width:none}
   .face.visuals .row{flex-direction:column;align-items:center;gap:18px}
   @media(max-width:900px){
@@ -389,7 +389,7 @@
 <nav class="menu">
   <a data-go="0">home</a>
   <a data-go="3">music</a>
-  <a data-go="4">visuals</a>
+  <a href="visuals.html">visuals</a>
   <a href="news.html">news</a>
   <a data-go="5">contact</a>
 </nav>
@@ -428,9 +428,10 @@
     </div><div class="shade"></div></section>
 
     <!-- 4 visuals -->
-    <section class="face visuals"><div class="photo" role="img" aria-label="anaccelle"></div><div class="c">
+    <section class="face visuals"><a class="photo" href="visuals.html" aria-label="anaccelle photos"></a><div class="c">
       <h2>visuals</h2>
       <div class="row">
+        <a class="word" href="visuals.html">photos →</a>
         <a class="word" href="https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U" target="_blank" rel="noopener">spotify</a>
         <a class="word" href="https://music.apple.com/us/artist/anaccelle/1825533931" target="_blank" rel="noopener">apple music</a>
         <a class="word" href="https://www.youtube.com/@anaccelle" target="_blank" rel="noopener">youtube</a>
