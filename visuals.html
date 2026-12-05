@@ -119,60 +119,26 @@ grid.innerHTML = photos.map((p,i) => {
   </figure>`;}).join("");
 const shots = [...grid.querySelectorAll(".shot")];
 
-/* ---------- build: the photo is torn into paper pieces that fall from the sky and land in place ---------- */
-const rnd = (a,b) => a + Math.random()*(b-a);
-function tearShapes(R, C){
-  // lattice points (jittered inside, straight on the border)
-  const P = [];
-  for(let r=0;r<=R;r++){ P[r]=[]; for(let c=0;c<=C;c++){
-    const x = c/C*100, y = r/R*100;
-    P[r][c] = [ (c>0&&c<C) ? x + rnd(-7,7) : x, (r>0&&r<R) ? y + rnd(-7,7) : y ];
-  }}
-  // a torn (zigzag) edge between two points, cached so neighbours share it
-  const cache = {};
-  const edge = (p, q, key, border) => {
-    if(border) return [p, q];
-    if(cache[key]) return cache[key];
-    const pts = [p], n = 14, dx = q[0]-p[0], dy = q[1]-p[1], len = Math.hypot(dx,dy)||1, nx = -dy/len, ny = dx/len;
-    for(let i=1;i<n;i++){ const t=i/n, j=rnd(-1.6,1.6); pts.push([p[0]+dx*t+nx*j, p[1]+dy*t+ny*j]); }
-    pts.push(q); return cache[key] = pts;
-  };
-  const shapes = [];
-  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
-    const top = edge(P[r][c], P[r][c+1], `h${r}_${c}`, r===0);
-    const right = edge(P[r][c+1], P[r+1][c+1], `v${r}_${c+1}`, c+1===C);
-    const bottom = edge(P[r+1][c], P[r+1][c+1], `h${r+1}_${c}`, r+1===R).slice().reverse();
-    const left = edge(P[r][c], P[r+1][c], `v${r}_${c}`, c===0).slice().reverse();
-    const poly = [...top, ...right.slice(1), ...bottom.slice(1), ...left.slice(1)];
-    shapes.push(`polygon(${poly.map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`);
-  }
-  return shapes;
-}
+/* ---------- build: shutter opens, flash-exposed and soft, then pulls into focus ---------- */
+const EXPO = "cubic-bezier(.16,1,.3,1)";
+let queue = 0, qTimer = null;
 function build(el){
+  // stagger photos that enter together
+  const delay = queue++ * 140;
+  clearTimeout(qTimer); qTimer = setTimeout(()=> queue = 0, 400);
   const frame = el.querySelector(".frame"), im = frame.querySelector("img");
-  const pic = im.currentSrc || im.src;
-  const box = el.getBoundingClientRect();
-  const wide = box.width / box.height > 1.2;
-  const shapes = tearShapes(3, wide ? 4 : 3);
-  const wrap = document.createElement("div"); wrap.className = "slices";
-  el.appendChild(wrap);
-  let done = 0;
-  shapes.forEach((clip,k)=>{
-    const d = document.createElement("div");
-    d.style.clipPath = clip;
-    d.innerHTML = `<img src="${pic}" alt="">`;
-    wrap.appendChild(d);
-    const fall = box.top + box.height + rnd(80, 420);          // start above the top of the screen
-    const sx = rnd(-14,14), rot = rnd(-55,55), sway = rnd(4,9) * (Math.random()<.5?-1:1);
-    const a = d.animate([
-      {transform:`translate(${sx}vw,${-fall}px) rotate(${rot}deg)`, opacity:0},
-      {transform:`translate(${sx*.4 + sway}vw,${-fall*.45}px) rotate(${rot*.4 - sway*2}deg)`, opacity:1, offset:.35},
-      {transform:`translate(${-sway*.5}vw,${-fall*.12}px) rotate(${sway*1.6}deg)`, offset:.68},
-      {transform:`translate(0,-6px) rotate(${-sway*.3}deg)`, offset:.88},
-      {transform:"none", opacity:1}
-    ], {duration:rnd(1500,2100), delay:rnd(0,650), easing:"cubic-bezier(.33,.02,.25,1)", fill:"backwards"});
-    a.onfinish = ()=>{ if(++done === shapes.length){ el.classList.remove("pending"); requestAnimationFrame(()=>wrap.remove()); } };
-  });
+  const fromLeft = el.getBoundingClientRect().left < innerWidth/2;
+  el.classList.remove("pending");
+  frame.animate([
+    {clipPath:"inset(49.5% 0 49.5% 0)", translate:`${fromLeft?-18:18}px 0`},
+    {clipPath:"inset(49.5% 0 49.5% 0)", translate:`${fromLeft?-18:18}px 0`, offset:.12},
+    {clipPath:"inset(0% 0 0% 0)", translate:"0 0"}
+  ], {duration:1300, delay, easing:EXPO, fill:"backwards"});
+  im.animate([
+    {scale:"1.22", filter:"brightness(2.4) contrast(.7) blur(14px)"},
+    {scale:"1.12", filter:"brightness(1.5) contrast(.9) blur(5px)", offset:.35},
+    {scale:"1", filter:"brightness(1) contrast(1) blur(0)"}
+  ], {duration:1700, delay, easing:EXPO, fill:"backwards"});
 }
 if(!reduce){
   shots.forEach(el => el.classList.add("pending"));
