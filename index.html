@@ -2,6 +2,8 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>anaccelle Official Website | Japanese American Singer Songwriter</title>
 <meta name="description" content="anaccelle（アナシーシェル）公式サイト。ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。英語と日本語で歌うヒップホップR&amp;B × インディーポップ。Official site of anaccelle, Japanese American singer songwriter.">
@@ -389,8 +391,8 @@
 <nav class="menu">
   <a data-go="0">home</a>
   <a data-go="3">music</a>
-  <a href="visuals.html">visuals</a>
-  <a href="news.html">news</a>
+  <a href="visuals">visuals</a>
+  <a href="news">news</a>
   <a data-go="5">contact</a>
 </nav>
 <a class="mark" id="mark" data-go="0">anaccelle</a>
@@ -408,14 +410,14 @@
   <div class="cube" id="cube">
 
     <!-- 0 intro -->
-    <section class="face intro"><a class="latest" id="latest" href="news.html"><span class="lt-tag">news</span><span id="latestText"></span><span class="lt-arrow">→</span></a><div class="c"><div class="logo">anaccelle</div></div><div class="shade"></div></section>
+    <section class="face intro"><a class="latest" id="latest" href="news"><span class="lt-tag">news</span><span id="latestText"></span><span class="lt-arrow">→</span></a><div class="c"><div class="logo">anaccelle</div></div><div class="shade"></div></section>
 
     <!-- 1 about -->
     <section class="face about"><div class="c">
       <h1>anaccelle</h1>
       <p class="lede">\ japanese american singer songwriter. born in new jersey, raised in atlanta. hip hop r&amp;b meets indie pop, in english and japanese. /
         <span class="jp">ニュージャージー州生まれ、アトランタ育ちの日系アメリカ人シンガーソングライター。</span></p>
-      <a class="word more" href="about.html">about →</a>
+      <a class="word more" href="about">about →</a>
     </div><div class="shade"></div></section>
 
     <!-- 2 music (title) -->
@@ -428,8 +430,8 @@
     </div><div class="shade"></div></section>
 
     <!-- 4 visuals -->
-    <section class="face visuals"><a class="photo" href="visuals.html" aria-label="anaccelle photos"></a><div class="c">
-      <h2><a href="visuals.html">visuals</a></h2>
+    <section class="face visuals"><a class="photo" href="visuals" aria-label="anaccelle photos"></a><div class="c">
+      <h2><a href="visuals">visuals</a></h2>
       <div class="row">
         <a class="word" href="https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U" target="_blank" rel="noopener">spotify</a>
         <a class="word" href="https://music.apple.com/us/artist/anaccelle/1825533931" target="_blank" rel="noopener">apple music</a>
@@ -656,7 +658,7 @@ document.querySelector(".face.about").addEventListener("click", e=>{
   location.href = "about.html";
 });
 const HASH = {"#music":3, "#visuals":4, "#contact":5, "#about":1};
-if(location.hash==="#visuals"){ location.replace("visuals.html"); }
+if(location.hash==="#visuals"){ location.replace("visuals"); }
 if(HASH[location.hash]!==undefined){ cur = HASH[location.hash]; if(cur===3) setTimeout(()=>onLand(3),600); }
 addEventListener("resize", ()=>{ layout(); render(); });
 layout(); ui(); loop();

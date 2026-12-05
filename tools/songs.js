@@ -28,15 +28,15 @@ const features = [{
   t: 'Red Umbrella', d: '2026.09.16', id: '182jQ8weyy3VqLsFsTQ3A8', img: '419875076dc22a51878c0cad',
   artist: 'Stellartree feat. anaccelle', kindEn: 'feature', kindJa: '参加作品',
   desc: '「Red Umbrella」Stellartree feat. anaccelle（2026年9月16日配信）。MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルに、anaccelleがボーカルとボーカルアレンジで参加。',
-  en: '“Red Umbrella” is the first digital single by Stellartree, a new unit on the MINT SOUNDS LINK label, featuring <a href="../about.html">anaccelle</a> on vocals and vocal arrangement. Released September 16, 2026. An alternative pop track where guitar and ambient textures meet English lyrics, with the nostalgic feel of a city in the rain. Starting from a broken red umbrella, it follows two people who keep walking forward, imperfect as they are. The single also includes an instrumental version.',
-  jaTxt: '「Red Umbrella」は、MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルです。<a href="../about.html">anaccelle</a>がボーカルとボーカルアレンジで参加しています。2026年9月16日配信開始。ギターとアンビエントなサウンドに英語詞の歌声が重なる、雨の街を思わせるノスタルジックなオルタナティブ・ポップ。壊れた赤い傘から始まり、不完全なままでも歩き続ける二人の姿を描いています。カップリングにはインストゥルメンタル版を収録。',
+  en: '“Red Umbrella” is the first digital single by Stellartree, a new unit on the MINT SOUNDS LINK label, featuring <a href="../about">anaccelle</a> on vocals and vocal arrangement. Released September 16, 2026. An alternative pop track where guitar and ambient textures meet English lyrics, with the nostalgic feel of a city in the rain. Starting from a broken red umbrella, it follows two people who keep walking forward, imperfect as they are. The single also includes an instrumental version.',
+  jaTxt: '「Red Umbrella」は、MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルです。<a href="../about">anaccelle</a>がボーカルとボーカルアレンジで参加しています。2026年9月16日配信開始。ギターとアンビエントなサウンドに英語詞の歌声が重なる、雨の街を思わせるノスタルジックなオルタナティブ・ポップ。壊れた赤い傘から始まり、不完全なままでも歩き続ける二人の姿を描いています。カップリングにはインストゥルメンタル版を収録。',
   links: [['all platforms', 'https://linkco.re/uxNVnHxG'], ['stellartree on x', 'https://x.com/stellartree_x']],
   press: [['PR TIMES', 'https://prtimes.jp/main/html/rd/p/000000024.000168503.html'], ['livedoor news', 'https://news.livedoor.com/article/detail/32353760/'], ['Dtimes', 'https://dtimes.jp/post-1381874/'], ['entame rush', 'https://entamerush.jp/715355/']]
 }];
 const items = releases.map(([t, d, id, img], i) => ({ t, d, id, img, i }));
 function render(o) {
   const { t, d, id, img } = o, i = o.i;
-  const name = display(t), sl = slug(t), url = `https://anaccelle.com/songs/${sl}.html`;
+  const name = display(t), sl = slug(t), url = `https://anaccelle.com/songs/${sl}`;
   const debut = i === releases.length - 1;
   const kindEn = o.kindEn || (debut ? 'debut single' : 'single'), kindJa = o.kindJa || (debut ? 'デビューシングル' : 'シングル');
   const newer = i === undefined ? null : releases[i - 1], older = i === undefined ? null : releases[i + 1];
@@ -51,13 +51,15 @@ function render(o) {
   };
   const crumbs = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
     { '@type': 'ListItem', position: 1, name: 'anaccelle', item: 'https://anaccelle.com/' },
-    { '@type': 'ListItem', position: 2, name: 'news', item: 'https://anaccelle.com/news.html' },
+    { '@type': 'ListItem', position: 2, name: 'news', item: 'https://anaccelle.com/news' },
     { '@type': 'ListItem', position: 3, name, item: url } ] };
-  const nav = (r, label) => r ? `<a href="${slug(r[0])}.html"><img src="${IMGs(r[3])}" alt="" width="56" height="56" loading="lazy"><span><small>${label}</small>${esc(display(r[0]))}</span></a>` : '<span></span>';
+  const nav = (r, label) => r ? `<a href="${slug(r[0])}"><img src="${IMGs(r[3])}" alt="" width="56" height="56" loading="lazy"><span><small>${label}</small>${esc(display(r[0]))}</span></a>` : '<span></span>';
   const html = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
+<script>if(/\\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)</script>
+
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(desc)}">
@@ -134,11 +136,11 @@ function render(o) {
 <div class="bg"></div>
 <header>
   <a class="mark" href="../">anaccelle</a>
-  <a class="back" href="../news.html">← all releases</a>
+  <a class="back" href="../news">← all releases</a>
 </header>
 <main>
   <article class="panel">
-    <nav class="crumb"><a href="../">anaccelle</a> / <a href="../news.html">news</a> / ${esc(name)}</nav>
+    <nav class="crumb"><a href="../">anaccelle</a> / <a href="../news">news</a> / ${esc(name)}</nav>
     <div class="song">
       <a class="cover" href="${AL(id)}" target="_blank" rel="noopener"><img src="${IMG(img)}" alt="anaccelle - ${esc(name)} cover" width="640" height="640"></a>
       <div>
@@ -147,8 +149,8 @@ function render(o) {
         <p class="by">${esc(artist)}</p>
         <p class="date"><time datetime="${iso(d)}">${d}</time></p>
         ${o.en ? `<p class="txt">${o.en}</p>
-        <p class="ja" lang="ja">${o.jaTxt}</p>` : `<p class="txt">“${esc(name)}” is a ${kindEn} by <a href="../about.html">anaccelle</a>, a Japanese American singer songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
-        <p class="ja" lang="ja">「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about.html">anaccelle</a>の${kindJa}です。${ja(d)}リリース。</p>`}
+        <p class="ja" lang="ja">${o.jaTxt}</p>` : `<p class="txt">“${esc(name)}” is a ${kindEn} by <a href="../about">anaccelle</a>, a Japanese American singer songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
+        <p class="ja" lang="ja">「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about">anaccelle</a>の${kindJa}です。${ja(d)}リリース。</p>`}
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
           ${(o.links || [['apple music', APPLE_ARTIST], ['youtube', YT]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}
@@ -159,7 +161,7 @@ function render(o) {
     ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
     ${o.i === undefined ? '' : `<nav class="pn">${nav(older, 'previous')}${nav(newer, 'next')}</nav>`}
   </article>
-  <footer><a href="../">home</a><a href="../about.html">about</a><a href="../news.html">news</a><br>© 2026 anaccelle</footer>
+  <footer><a href="../">home</a><a href="../about">about</a><a href="../news">news</a><br>© 2026 anaccelle</footer>
 </main>
 </body>
 </html>
@@ -172,8 +174,8 @@ features.forEach(render);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
-const base = [['', '1.0'], ['about.html', '0.8'], ['news.html', '0.8'], ['visuals.html', '0.7']];
+const base = [['', '1.0'], ['about', '0.8'], ['news', '0.8'], ['visuals', '0.7']];
 const urls = base.map(([p, pr]) => `  <url><loc>https://anaccelle.com/${p}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`)
-  .concat(pages.map(p => `  <url><loc>https://anaccelle.com/songs/${p}.html</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>`));
+  .concat(pages.map(p => `  <url><loc>https://anaccelle.com/songs/${p}</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>`));
 fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
 console.log('songs:', pages.join(', '));

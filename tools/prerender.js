@@ -7,7 +7,7 @@ const dataSrc=n.slice(n.indexOf('const SP_ALBUM'), n.indexOf('const imgURL'));
 const news=new Function(dataSrc+';return news;')();
 const imgURL=v=>v.startsWith('http')?v:'https://i.scdn.co/image/ab67616d00001e02'+v;
 const songSlug=t=>t.toLowerCase().replace(/!/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
-const songPage=x=>{const m=x.title.match(/“([^”]+)”/); const f=m&&('songs/'+songSlug(m[1])+'.html'); return (f && fs.existsSync(f)) ? f : null;};
+const songPage=x=>{const m=x.title.match(/“([^”]+)”/); const f=m&&('songs/'+songSlug(m[1])+'.html'); return (f && fs.existsSync(f)) ? f.slice(0,-5) : null;};
 const items=news.map(x=>`
   <li class="item">
     <a class="thumb" href="${x.links[0][1]}" target="_blank" rel="noopener"><img src="${imgURL(x.img)}" alt="${esc(x.title)}" loading="lazy" width="300" height="300"></a>
