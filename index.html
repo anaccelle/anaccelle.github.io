@@ -429,9 +429,8 @@
 
     <!-- 4 visuals -->
     <section class="face visuals"><a class="photo" href="visuals.html" aria-label="anaccelle photos"></a><div class="c">
-      <h2>visuals</h2>
+      <h2><a href="visuals.html">visuals</a></h2>
       <div class="row">
-        <a class="word" href="visuals.html">photos →</a>
         <a class="word" href="https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U" target="_blank" rel="noopener">spotify</a>
         <a class="word" href="https://music.apple.com/us/artist/anaccelle/1825533931" target="_blank" rel="noopener">apple music</a>
         <a class="word" href="https://www.youtube.com/@anaccelle" target="_blank" rel="noopener">youtube</a>
@@ -657,6 +656,7 @@ document.querySelector(".face.about").addEventListener("click", e=>{
   location.href = "about.html";
 });
 const HASH = {"#music":3, "#visuals":4, "#contact":5, "#about":1};
+if(location.hash==="#visuals"){ location.replace("visuals.html"); }
 if(HASH[location.hash]!==undefined){ cur = HASH[location.hash]; if(cur===3) setTimeout(()=>onLand(3),600); }
 addEventListener("resize", ()=>{ layout(); render(); });
 layout(); ui(); loop();
