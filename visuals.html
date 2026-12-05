@@ -45,7 +45,7 @@
   .shot:hover img{transform:scale(1.11) translateY(var(--py,0px));filter:contrast(1.08)}
   .shot.pending .frame{opacity:0}
   .slices{position:absolute;inset:0;z-index:3;pointer-events:none}
-  .slices div{position:absolute;inset:0;overflow:hidden;border-radius:2px;will-change:transform}
+  .slices div{position:absolute;inset:0;overflow:hidden;will-change:transform;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
   .slices img{width:100%;height:100%;object-fit:cover;transform:scale(1.06) translateY(var(--py,0px))}
   .shot{grid-column:var(--c);margin-top:var(--m,0)}
   /* night city background with passing car lights */
@@ -119,30 +119,59 @@ grid.innerHTML = photos.map((p,i) => {
   </figure>`;}).join("");
 const shots = [...grid.querySelectorAll(".shot")];
 
-/* ---------- build: each photo is cut into strips that fly in from left and right ---------- */
-const STRIPS = 8;
+/* ---------- build: the photo is torn into paper pieces that fall from the sky and land in place ---------- */
+const rnd = (a,b) => a + Math.random()*(b-a);
+function tearShapes(R, C){
+  // lattice points (jittered inside, straight on the border)
+  const P = [];
+  for(let r=0;r<=R;r++){ P[r]=[]; for(let c=0;c<=C;c++){
+    const x = c/C*100, y = r/R*100;
+    P[r][c] = [ (c>0&&c<C) ? x + rnd(-7,7) : x, (r>0&&r<R) ? y + rnd(-7,7) : y ];
+  }}
+  // a torn (zigzag) edge between two points, cached so neighbours share it
+  const cache = {};
+  const edge = (p, q, key, border) => {
+    if(border) return [p, q];
+    if(cache[key]) return cache[key];
+    const pts = [p], n = 14, dx = q[0]-p[0], dy = q[1]-p[1], len = Math.hypot(dx,dy)||1, nx = -dy/len, ny = dx/len;
+    for(let i=1;i<n;i++){ const t=i/n, j=rnd(-1.6,1.6); pts.push([p[0]+dx*t+nx*j, p[1]+dy*t+ny*j]); }
+    pts.push(q); return cache[key] = pts;
+  };
+  const shapes = [];
+  for(let r=0;r<R;r++) for(let c=0;c<C;c++){
+    const top = edge(P[r][c], P[r][c+1], `h${r}_${c}`, r===0);
+    const right = edge(P[r][c+1], P[r+1][c+1], `v${r}_${c+1}`, c+1===C);
+    const bottom = edge(P[r+1][c], P[r+1][c+1], `h${r+1}_${c}`, r+1===R).slice().reverse();
+    const left = edge(P[r][c], P[r+1][c], `v${r}_${c}`, c===0).slice().reverse();
+    const poly = [...top, ...right.slice(1), ...bottom.slice(1), ...left.slice(1)];
+    shapes.push(`polygon(${poly.map(([x,y])=>`${x.toFixed(2)}% ${y.toFixed(2)}%`).join(",")})`);
+  }
+  return shapes;
+}
 function build(el){
   const frame = el.querySelector(".frame"), im = frame.querySelector("img");
   const pic = im.currentSrc || im.src;
+  const box = el.getBoundingClientRect();
+  const wide = box.width / box.height > 1.2;
+  const shapes = tearShapes(3, wide ? 4 : 3);
   const wrap = document.createElement("div"); wrap.className = "slices";
-  const parts = [];
-  for(let k=0;k<STRIPS;k++){
-    const d = document.createElement("div");
-    const top = (k/STRIPS*100).toFixed(3), bot = (100-(k+1)/STRIPS*100).toFixed(3);
-    d.style.clipPath = `inset(${top}% 0 ${bot}% 0)`;
-    d.innerHTML = `<img src="${pic}" alt="">`;
-    wrap.appendChild(d); parts.push(d);
-  }
   el.appendChild(wrap);
   let done = 0;
-  parts.forEach((d,k)=>{
-    const dir = k%2 ? 1 : -1;
+  shapes.forEach((clip,k)=>{
+    const d = document.createElement("div");
+    d.style.clipPath = clip;
+    d.innerHTML = `<img src="${pic}" alt="">`;
+    wrap.appendChild(d);
+    const fall = box.top + box.height + rnd(80, 420);          // start above the top of the screen
+    const sx = rnd(-14,14), rot = rnd(-55,55), sway = rnd(4,9) * (Math.random()<.5?-1:1);
     const a = d.animate([
-      {transform:`translateX(${dir*110}vw) skewX(${dir*-8}deg)`, opacity:0, filter:"blur(6px)"},
-      {transform:`translateX(${dir*-1.5}vw) skewX(${dir*1}deg)`, opacity:1, filter:"blur(0)", offset:.78},
-      {transform:"none", opacity:1, filter:"blur(0)"}
-    ], {duration:1100, delay:k*70 + Math.random()*60, easing:"cubic-bezier(.16,1,.3,1)", fill:"backwards"});
-    a.onfinish = ()=>{ if(++done === STRIPS){ el.classList.remove("pending"); requestAnimationFrame(()=>wrap.remove()); } };
+      {transform:`translate(${sx}vw,${-fall}px) rotate(${rot}deg)`, opacity:0},
+      {transform:`translate(${sx*.4 + sway}vw,${-fall*.45}px) rotate(${rot*.4 - sway*2}deg)`, opacity:1, offset:.35},
+      {transform:`translate(${-sway*.5}vw,${-fall*.12}px) rotate(${sway*1.6}deg)`, offset:.68},
+      {transform:`translate(0,-6px) rotate(${-sway*.3}deg)`, offset:.88},
+      {transform:"none", opacity:1}
+    ], {duration:rnd(1500,2100), delay:rnd(0,650), easing:"cubic-bezier(.33,.02,.25,1)", fill:"backwards"});
+    a.onfinish = ()=>{ if(++done === shapes.length){ el.classList.remove("pending"); requestAnimationFrame(()=>wrap.remove()); } };
   });
 }
 if(!reduce){
