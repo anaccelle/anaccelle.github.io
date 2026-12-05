@@ -58,7 +58,7 @@ function render(o) {
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script>if(/\\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)</script>
+<script>try{if(/\\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)}catch(e){}</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>${esc(title)}</title>

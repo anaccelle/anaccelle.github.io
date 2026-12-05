@@ -2,7 +2,7 @@
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<script>if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)</script>
+<script>try{if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)}catch(e){}</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Visuals | anaccelle</title>
@@ -27,7 +27,7 @@
 <style>
   :root{--fg:#ececec;--line:#1f1f1f;--ease:cubic-bezier(.2,.7,.1,1)}
   *{box-sizing:border-box;margin:0;padding:0}
-  body{background:#000;color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  body{background:transparent;color:var(--fg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
   body.lock{overflow:hidden}
   a{color:inherit;text-decoration:none}
   img{display:block;max-width:100%}
@@ -46,14 +46,11 @@
   .grid.flying .shot{z-index:5;will-change:transform}
   .grid.flying .frame{box-shadow:0 24px 60px -18px rgba(0,0,0,.9)}
   .grid.prep .shot{opacity:0}
-  .s1{grid-column:1/9}
-  .s2{grid-column:9/13;margin-top:30%}
-  .s3{grid-column:2/7}
-  .s4{grid-column:8/13;margin-top:18%}
-  .s5{grid-column:1/6;margin-top:-6%}
-  .s6{grid-column:6/13;margin-top:12%}
-  .s7{grid-column:2/11}
-  .s8{grid-column:7/12;margin-top:-4%}
+  .shot{grid-column:var(--c);margin-top:var(--m,0)}
+  /* night city background with passing car lights */
+  .night{position:fixed;inset:0;z-index:-2;background:#000 url(images/bg.jpg?v=1) 50% 62%/cover no-repeat;filter:brightness(.42) blur(2px);transform:scale(1.04)}
+  .night::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 85% 75% at 50% 50%,rgba(0,0,0,.1),rgba(0,0,0,.75))}
+  #lights{position:fixed;inset:0;z-index:-1;width:100%;height:100%;pointer-events:none;mix-blend-mode:screen}
 
   .lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.985);display:grid;grid-template-rows:1fr auto;opacity:0;visibility:hidden;transition:opacity .45s,visibility .45s}
   .lb.open{opacity:1;visibility:visible}
@@ -73,14 +70,14 @@
   @media(max-width:760px){
     .home{top:12px;right:12px}
     .grid{grid-template-columns:repeat(6,1fr);padding:70px 16px 90px;row-gap:56px}
-    .s1,.s7{grid-column:1/7;margin-top:0}
-    .s2,.s4,.s6{grid-column:2/7;margin-top:0}
-    .s3,.s5,.s8{grid-column:1/6;margin-top:0}
+    .shot{grid-column:var(--cm);margin-top:0}
   }
   @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.shot img{transform:none}}
 </style>
 </head>
 <body>
+<div class="night" aria-hidden="true"></div>
+<canvas id="lights" aria-hidden="true"></canvas>
 <div class="grain" aria-hidden="true"></div>
 <a class="home" href="./" aria-label="back to home"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19"/></svg></a>
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)">anaccelle visuals</h1>
@@ -98,24 +95,35 @@
 </div>
 
 <script>
+// file number, size; order mixes the day and night sets
 const photos = [
-  {w:2000,h:1336},{w:1825,h:1825},{w:2000,h:1744},{w:2000,h:2000},
-  {w:2000,h:1727},{w:2000,h:2000},{w:1430,h:1144},{w:1775,h:1775}
+  {n:1,w:2000,h:1336},{n:9,w:2000,h:1322},{n:2,w:1825,h:1825},{n:12,w:2000,h:1331},
+  {n:3,w:2000,h:1744},{n:10,w:2000,h:1322},{n:4,w:2000,h:2000},{n:13,w:2000,h:1331},
+  {n:5,w:2000,h:1727},{n:11,w:2000,h:1322},{n:6,w:2000,h:2000},{n:14,w:2000,h:1331},
+  {n:7,w:1430,h:1144},{n:15,w:2000,h:1331},{n:8,w:1775,h:1775}
 ];
+// desktop column span + offset, repeating rhythm
+const LAYOUT = [["1/8","0"],["8/13","22%"],["2/7","0"],["7/13","14%"],["1/6","-4%"],["6/12","10%"]];
 const pad = n => String(n).padStart(2,"0");
-const src = (i, sm) => `images/visuals/${pad(i+1)}${sm?"-sm":""}.jpg`;
+const src = (i, sm) => `images/visuals/${pad(photos[i].n)}${sm?"-sm":""}.jpg`;
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 const grid = document.getElementById("grid");
-grid.innerHTML = photos.map((p,i) => `
-  <figure class="shot s${i+1}" data-i="${i}">
-    <div class="frame"><img src="${src(i,true)}" srcset="${src(i,true)} 800w, ${src(i)} ${p.w}w" sizes="(max-width:760px) 90vw, 60vw" width="${p.w}" height="${p.h}" alt="anaccelle photo ${i+1}" decoding="async"></div>
-  </figure>`).join("");
+grid.innerHTML = photos.map((p,i) => {
+  const last = i === photos.length-1;
+  const [c,m] = last ? ["4/10","4%"] : LAYOUT[i % LAYOUT.length];
+  const cm = last ? "1/7" : (i%3===0 ? "1/7" : i%3===1 ? "2/7" : "1/6");
+  return `<figure class="shot" data-i="${i}" style="--c:${c};--m:${m};--cm:${cm}">
+    <div class="frame"><img src="${src(i,true)}" srcset="${src(i,true)} 800w, ${src(i)} ${p.w}w" sizes="(max-width:760px) 90vw, 60vw" width="${p.w}" height="${p.h}" alt="anaccelle photo ${i+1}" decoding="async"${i>5?' loading="lazy"':''}></div>
+  </figure>`;}).join("");
 const shots = [...grid.querySelectorAll(".shot")];
 
 /* ---------- opening: photos burst out from the center, float, then settle into the grid ---------- */
 // [x%, y% of viewport from center, width in vw, rotation]
-const SCATTER = [[-28,-18,30,-6],[24,-24,20,5],[-6,-30,16,3],[34,6,22,-4],[-36,14,20,6],[-14,22,24,4],[16,26,26,-5],[4,-4,18,-2]];
+const SCATTER = photos.map((_,k) => {
+  const a = k * 2.399963, r = 12 + 30 * Math.sqrt((k+.5)/photos.length);   // golden-angle spiral
+  return [Math.cos(a)*r*1.3, Math.sin(a)*r*1.0, 14 + (k%4)*3, ((k*37)%15)-7];
+});
 function opening(){
   scrollTo(0,0);
   if(reduce){ grid.classList.remove("prep"); return; }
@@ -139,15 +147,45 @@ function opening(){
       {transform:mid, opacity:1, offset:.32, easing:"ease-in-out"},
       {transform:`translate(${tx}px,${ty-12}px) scale(${sc}) rotate(${rot}deg)`, opacity:1, offset:.62, easing:"cubic-bezier(.7,0,.2,1)"},
       {transform:"none", opacity:1}
-    ], {duration:3200, delay:k*70, easing:"linear", fill:"backwards"});
+    ], {duration:3200, delay:k*55, easing:"linear", fill:"backwards"});
     a.onfinish = ()=>{ if(++done === shots.length){ grid.classList.remove("flying"); document.body.classList.remove("lock"); } };
   });
 }
 // wait for the small images so sizes are right, but never longer than 1.2s
 Promise.race([
-  Promise.all([...grid.querySelectorAll("img")].map(im => im.decode ? im.decode().catch(()=>{}) : null)),
+  Promise.all([...grid.querySelectorAll("img")].slice(0,8).map(im => im.decode ? im.decode().catch(()=>{}) : null)),
   new Promise(r => setTimeout(r,1200))
 ]).then(()=>requestAnimationFrame(opening));
+
+
+/* ---------- night lights: drifting bokeh + passing car light streaks ---------- */
+(()=>{
+  const cv=document.getElementById("lights"), cx=cv.getContext("2d");
+  let W,H; const dpr=Math.min(2,devicePixelRatio||1);
+  const fit=()=>{W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;}; fit(); addEventListener("resize",fit);
+  const warm=["255,190,120","255,150,90","255,225,170","180,200,255","255,90,80"];
+  const bokeh=Array.from({length:36},()=>({x:Math.random(),y:.25+Math.random()*.7,r:(8+Math.random()*36)*dpr,a:.05+Math.random()*.2,v:(.00012+Math.random()*.0005)*(Math.random()<.5?-1:1),c:warm[Math.floor(Math.random()*warm.length)]}));
+  const streaks=[]; let last=0;
+  function frame(ts){
+    cx.clearRect(0,0,W,H);
+    for(const b of bokeh){
+      b.x+=b.v; if(b.x<-.1)b.x=1.1; if(b.x>1.1)b.x=-.1;
+      const g=cx.createRadialGradient(b.x*W,b.y*H,0,b.x*W,b.y*H,b.r);
+      g.addColorStop(0,`rgba(${b.c},${b.a})`); g.addColorStop(1,`rgba(${b.c},0)`);
+      cx.fillStyle=g; cx.beginPath(); cx.arc(b.x*W,b.y*H,b.r,0,7); cx.fill();
+    }
+    if(ts-last>420){ last=ts; const dir=Math.random()<.5?1:-1;
+      streaks.push({x:dir>0?-.3:1.3,y:.2+Math.random()*.75,len:.18+Math.random()*.32,v:(.010+Math.random()*.018)*dir,c:dir>0?"255,70,60":"255,235,200",w:(1.5+Math.random()*3)*dpr}); }
+    for(let i=streaks.length-1;i>=0;i--){ const st=streaks[i]; st.x+=st.v;
+      const x1=st.x*W, x0=(st.x-st.len*Math.sign(st.v))*W, y=st.y*H;
+      const g=cx.createLinearGradient(x0,y,x1,y); g.addColorStop(0,`rgba(${st.c},0)`); g.addColorStop(1,`rgba(${st.c},.85)`);
+      cx.strokeStyle=g; cx.lineWidth=st.w; cx.lineCap="round"; cx.shadowColor=`rgba(${st.c},.9)`; cx.shadowBlur=14*dpr;
+      cx.beginPath(); cx.moveTo(x0,y); cx.lineTo(x1,y); cx.stroke(); cx.shadowBlur=0;
+      if(st.x<-.6||st.x>1.6) streaks.splice(i,1); }
+    if(!document.hidden) requestAnimationFrame(frame); else setTimeout(()=>requestAnimationFrame(frame),500);
+  }
+  if(!reduce) requestAnimationFrame(frame);
+})();
 
 /* ---------- gentle parallax ---------- */
 if(!reduce){
