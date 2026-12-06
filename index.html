@@ -257,10 +257,14 @@
   .fbtn.sp{background:#1DB954;color:#000}
   .fbtn.ig{background:linear-gradient(45deg,#f9a03a,#e1306c 50%,#8a3ab9)}
   .followbar{position:fixed;z-index:85;left:50%;bottom:clamp(22px,4.5vh,44px);transform:translateX(-50%);display:flex;gap:12px}
+  .sitecredit{position:fixed;z-index:84;left:50%;bottom:6px;transform:translateX(-50%);white-space:nowrap;font-size:10.5px;letter-spacing:.04em;color:rgba(255,255,255,.5);text-transform:none}
+  .sitecredit a{color:inherit;border-bottom:1px solid rgba(255,255,255,.25);transition:color .2s}
+  .sitecredit a:hover{color:#fff}
   .followbar .fbtn{box-shadow:0 10px 30px -8px rgba(0,0,0,.7)}
   .hint{bottom:auto !important;top:clamp(26px,4vh,40px)}
   @media(max-width:640px){
-    .followbar{bottom:max(18px,env(safe-area-inset-bottom));gap:8px}
+    .followbar{bottom:max(28px,calc(env(safe-area-inset-bottom) + 22px));gap:8px}
+    .sitecredit{bottom:max(6px,env(safe-area-inset-bottom));font-size:9.5px}
     .fbtn{padding:8px 13px 8px 10px;font-size:13px;gap:7px}
     .fbtn svg{width:16px;height:16px}
     .count{bottom:auto;top:62px;left:20px}
@@ -463,7 +467,7 @@
         <button type="submit" class="send">send</button>
         <p class="status" id="status" aria-live="polite"></p>
       </form>
-      <p class="small">© <span id="yr">2026</span> anaccelle<span class="credit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></p>
+      <p class="small">© <span id="yr">2026</span> anaccelle<span class="credit" hidden>Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></p>
     </div><div class="shade"></div></section>
 
   </div>
@@ -815,5 +819,6 @@ setInterval(autoTick, AUTO_MS);
   document.getElementById("hint").classList.add("hide");
 }, {capture:true, passive:true}));
 </script>
+<p class="sitecredit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></p>
 </body>
 </html>
