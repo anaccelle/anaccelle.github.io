@@ -130,6 +130,7 @@ function render(o) {
     .song{grid-template-columns:1fr}
     .pn a{font-size:17px}
   }
+  .credit{display:block;margin-top:6px;font-size:11px;letter-spacing:.04em;color:#8a8a8a;text-transform:none}.credit a{color:inherit;border-bottom:1px solid #555;transition:color .2s}.credit a:hover{color:#bbb}
 </style>
 </head>
 <body>
@@ -161,7 +162,7 @@ function render(o) {
     ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
     ${o.i === undefined ? '' : `<nav class="pn">${nav(older, 'previous')}${nav(newer, 'next')}</nav>`}
   </article>
-  <footer><a href="../">home</a><a href="../about">about</a><a href="../news">news</a><br>© 2026 anaccelle</footer>
+  <footer><a href="../">home</a><a href="../about">about</a><a href="../news">news</a><br>© 2026 anaccelle<span class="credit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></footer>
 </main>
 </body>
 </html>
