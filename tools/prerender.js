@@ -14,7 +14,8 @@ const items=news.map(x=>`
     <div>
       <div class="meta"><time datetime="${x.date.replace(/\./g,'-')}">${x.date}</time><span class="tag ${x.type}">${x.type}</span></div>
       <h2>${songPage(x)?`<a href="${songPage(x)}">${esc(x.title)}</a>`:esc(x.title)}</h2>
-      <p class="ja" lang="ja">${esc(x.ja)}</p>
+      ${x.en?`<p class="en" lang="en">${esc(x.en)}</p>
+      `:''}<p class="ja" lang="ja">${esc(x.ja)}</p>
       <div class="acts">${songPage(x)?`<a href="${songPage(x)}">song page →</a>`:''}${x.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>
     </div>
   </li>`).join('');

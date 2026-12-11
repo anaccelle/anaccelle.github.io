@@ -42,7 +42,7 @@ function render(o) {
   const newer = i === undefined ? null : releases[i - 1], older = i === undefined ? null : releases[i + 1];
   const artist = o.artist || 'anaccelle';
   const title = `${name} | ${artist}`;
-  const desc = o.desc || `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。“${name}” is a ${kindEn} by anaccelle, Japanese American singer songwriter, released ${en(d)}.`;
+  const desc = o.desc || `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。“${name}” is ${debut ? 'the' : 'a'} ${kindEn} by Japanese American singer-songwriter anaccelle, released ${en(d)}.`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'MusicAlbum', name, url,
     albumReleaseType: 'https://schema.org/SingleRelease', datePublished: iso(d), image: IMG(img),
@@ -150,7 +150,7 @@ function render(o) {
         <p class="by">${esc(artist)}</p>
         <p class="date"><time datetime="${iso(d)}">${d}</time></p>
         ${o.en ? `<p class="txt">${o.en}</p>
-        <p class="ja" lang="ja">${o.jaTxt}</p>` : `<p class="txt">“${esc(name)}” is a ${kindEn} by <a href="../about">anaccelle</a>, a Japanese American singer songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
+        <p class="ja" lang="ja">${o.jaTxt}</p>` : `<p class="txt">“${esc(name)}” is ${debut ? 'the' : 'a'} ${kindEn} by <a href="../about">anaccelle</a>, a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
         <p class="ja" lang="ja">「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about">anaccelle</a>の${kindJa}です。${ja(d)}リリース。</p>`}
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
