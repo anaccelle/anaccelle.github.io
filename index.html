@@ -740,13 +740,11 @@ function onLand(i){
 
 
 /* ---------- opening covers: 1 night drive / 2 spinning cube / 3 photos ----------
-   毎回ちがうカバーが順番に出ます（1→2→3→1…）。確認用: ?cover=1 / ?cover=2 / ?cover=3 */
+   トップページを開く／更新するたびに、ちがうカバーが順番に出ます（1→2→3→1…）。確認用: ?cover=1 / ?cover=2 / ?cover=3 */
 (()=>{
   const intro=document.getElementById("intro");
   const forced=+(new URLSearchParams(location.search).get("cover")||0);
-  let seen=false; try{ seen = sessionStorage.getItem("introSeen")==="1"; }catch(_){}
-  if(reduce || (seen && !forced)){ intro.remove(); return; }
-  try{ sessionStorage.setItem("introSeen","1"); }catch(_){}
+  if(reduce){ intro.remove(); return; }   // トップページを開く・更新するたびにカバーが出ます
   let v;
   if(forced>=1 && forced<=3) v=forced-1;
   else{
