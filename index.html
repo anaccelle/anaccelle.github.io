@@ -217,6 +217,19 @@
   .in-skip:hover{background:rgba(255,255,255,.12)}
   @keyframes fadein{to{opacity:1}}
   #intro.closing .in-time,#intro.closing .in-skip{opacity:0 !important;transition:opacity .3s}
+  /* cover 2: the cube itself spins (overlay is see-through) */
+  #intro.spin{background:transparent;transition:background-color .7s ease}
+  #intro.spin.dark{background:#000}
+  .covering .burger,.covering .dots,.covering .count,.covering .hint,.covering .followbar,.covering .player,.covering .mark,.covering .sitecredit{opacity:0 !important;pointer-events:none}
+  .uncover .burger,.uncover .dots,.uncover .count,.uncover .followbar,.uncover .player,.uncover .sitecredit{animation:uifade 1s ease both}
+  @keyframes uifade{from{opacity:0}}
+  /* cover 3: photos softly appear around the name (like the visuals page) */
+  .in-pops{position:absolute;left:50%;top:50%;width:0;height:0}
+  .in-pop{position:absolute;left:0;top:0;width:var(--w);height:auto;max-width:none;opacity:0;filter:blur(8px);transform:translate(-50%,-50%) translate(var(--x),var(--y)) scale(.93);transition:opacity 1.1s ease,filter 1.1s ease,transform 1.8s cubic-bezier(.16,1,.3,1);box-shadow:0 24px 60px -14px rgba(0,0,0,.8)}
+  .in-pop.on{opacity:1;filter:none;transform:translate(-50%,-50%) translate(var(--x),var(--y)) scale(1)}
+  .in-pop.off{opacity:0;filter:blur(6px);transform:translate(-50%,-50%) translate(var(--x),var(--y)) scale(1.03)}
+  #intro.closing .in-pop{opacity:0;transition:opacity .35s}
+  #intro.pops .in-title{z-index:2;font-size:clamp(40px,7vw,104px);text-shadow:0 0 40px rgba(0,0,0,.9),0 0 30px rgba(255,220,180,.25)}
   /* musicリストのページ：開くとジャケットが広がって、最後にグリッドに並ぶ */
   .list.prep .art, .list.prep .t, .list.prep small{opacity:0}
   .list .t, .list small{transition:opacity .5s ease}
@@ -508,6 +521,7 @@ let W = cube.offsetWidth, H = cube.offsetHeight;
 let cur = 0;          // 表示中の面
 let anim = null;      // {to, axis:"x"|"y", dir:±1, p:0..1, goal:0|1}
 let dragging = false;
+let spinning = false;   // cover 2 drives the cube directly
 
 function layout(){ W = cube.offsetWidth; H = cube.offsetHeight; }
 
@@ -541,7 +555,7 @@ function render(){
 }
 
 function loop(){
-  if(anim && !dragging){
+  if(anim && !dragging && !spinning){
     const k = reduce ? 1 : .085;
     anim.p += (anim.goal - anim.p) * k;
     if(Math.abs(anim.goal - anim.p) < .002){
@@ -725,22 +739,88 @@ function onLand(i){
 })();
 
 
-/* ---------- opening intro: night drive ---------- */
+/* ---------- opening covers: 1 night drive / 2 spinning cube / 3 photos ----------
+   毎回ちがうカバーが順番に出ます（1→2→3→1…）。確認用: ?cover=1 / ?cover=2 / ?cover=3 */
 (()=>{
   const intro=document.getElementById("intro");
+  const forced=+(new URLSearchParams(location.search).get("cover")||0);
   let seen=false; try{ seen = sessionStorage.getItem("introSeen")==="1"; }catch(_){}
-  if(seen || reduce){ intro.remove(); return; }
+  if(reduce || (seen && !forced)){ intro.remove(); return; }
   try{ sessionStorage.setItem("introSeen","1"); }catch(_){}
+  let v;
+  if(forced>=1 && forced<=3) v=forced-1;
+  else{
+    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=n%3; }
+    catch(_){ v=Math.floor(Math.random()*3); }
+  }
+  if(v===1 && cur!==0) v=0;            // opened on another face (#music etc.): keep the cube where it is
+  const skipBtn=document.getElementById("inSkip");
+  let ended=false, raf=0, timers=[];
+  const later=(f,ms)=>timers.push(setTimeout(f,ms));
+
+  /* ===== cover 2: the cube spins fast, then slows down onto the first face ===== */
+  if(v===1){
+    intro.querySelectorAll(".in-bg,#inCanvas,.in-vig,.in-grain,.in-time,.in-title").forEach(e=>e.remove());
+    intro.classList.add("spin","dark");
+    document.body.classList.add("covering");
+    requestAnimationFrame(()=>requestAnimationFrame(()=>intro.classList.remove("dark")));
+    const TURNS=N*3, DUR=5600, t0=performance.now();
+    spinning=true;
+    const done=()=>{
+      if(ended) return; ended=true; spinning=false; cancelAnimationFrame(raf);
+      if(anim){ cur=anim.p>.5?anim.to:cur; anim=null; }
+      if(cur!==0) go(0); else ui();
+      try{ lastTouch = Date.now() - PAUSE_MS + 4000; }catch(_){}   // rest on the first face before auto-rotation resumes
+      document.body.classList.remove("covering"); document.body.classList.add("uncover");
+      intro.remove();
+    };
+    const tick=now=>{
+      if(!spinning) return;
+      const t=Math.min(1,(now-t0)/DUR), q=(1-Math.pow(1-t,3.2))*TURNS;
+      if(t>=1){ cur=0; anim=null; done(); return; }
+      const i=Math.floor(q);
+      cur=mod(i,N); anim={to:mod(i+1,N), axis:"y", dir:1, p:q-i, goal:1};
+      raf=requestAnimationFrame(tick);
+    };
+    raf=requestAnimationFrame(tick);
+    skipBtn.addEventListener("click", e=>{ e.stopPropagation(); done(); });
+    intro.addEventListener("wheel", e=>{ e.preventDefault(); e.stopPropagation(); done(); }, {passive:false});
+    intro.addEventListener("pointerdown", e=>{ e.stopPropagation(); });
+    return;
+  }
+
   // title letters
   const t=document.getElementById("inTitle");
-  t.innerHTML=[..."anaccelle"].map((c,i)=>`<span style="animation-delay:${1.4+i*.11}s">${c}</span>`).join("");
-  // city lights: drifting bokeh + passing car light streaks
+  t.innerHTML=[..."anaccelle"].map((c,i)=>`<span style="animation-delay:${(v===2?.5:1.4)+i*.11}s">${c}</span>`).join("");
+
+  /* ===== cover 3: photos softly appear, three at a time ===== */
+  if(v===2){
+    intro.classList.add("pops");
+    intro.querySelector(".in-time").remove();
+    const SPOTS=[[[-31,0,22],[29,-6,20],[0,26,18]],[[30,2,22],[-29,-6,19],[-2,-27,17]],[[-30,-8,20],[31,4,21],[2,27,18]]];
+    const ids=Array.from({length:15},(_,i)=>i+1);
+    for(let i=ids.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [ids[i],ids[j]]=[ids[j],ids[i]]; }
+    const m=innerWidth<760;
+    const wrap=document.createElement("div"); wrap.className="in-pops";
+    wrap.innerHTML=SPOTS.map((g,gi)=>g.map(([x,y,w],k)=>{
+      if(m){ x*=.5; y*=1.2; w*=1.9; }
+      return `<img class="in-pop" data-g="${gi}" src="images/visuals/${String(ids[gi*3+k]).padStart(2,"0")}-sm.jpg" alt="" draggable="false" style="--x:${x}vw;--y:${y}vh;--w:${w}vw">`;
+    }).join("")).join("");
+    intro.insertBefore(wrap, t);
+    const group=g=>[...wrap.querySelectorAll(`[data-g="${g}"]`)];
+    SPOTS.forEach((_,g)=>later(()=>{
+      if(g>0) group(g-1).forEach(el=>{ el.classList.remove("on"); el.classList.add("off"); });
+      group(g).forEach((el,k)=>later(()=>el.classList.add("on"), 150+k*320));
+    }, 900+g*2000));
+  }
+
+  // city lights: drifting bokeh + passing car light streaks (cover 1 only)
   const cv=document.getElementById("inCanvas"), cx=cv.getContext("2d");
   let W,H; const dpr=Math.min(2,devicePixelRatio||1);
   const fit=()=>{W=cv.width=innerWidth*dpr;H=cv.height=innerHeight*dpr;}; fit(); addEventListener("resize",fit);
   const warm=["255,190,120","255,150,90","255,225,170","180,200,255","255,90,80"];
   const bokeh=Array.from({length:42},()=>({x:Math.random(),y:.35+Math.random()*.6,r:(8+Math.random()*38)*dpr,a:.05+Math.random()*.22,v:(.00015+Math.random()*.0006)*(Math.random()<.5?-1:1),c:warm[Math.floor(Math.random()*warm.length)]}));
-  const streaks=[]; let last=0, raf;
+  const streaks=[]; let last=0;
   function frame(ts){
     cx.clearRect(0,0,W,H);
     for(const b of bokeh){
@@ -749,7 +829,7 @@ function onLand(i){
       g.addColorStop(0,`rgba(${b.c},${b.a})`); g.addColorStop(1,`rgba(${b.c},0)`);
       cx.fillStyle=g; cx.beginPath(); cx.arc(b.x*W,b.y*H,b.r,0,7); cx.fill();
     }
-    if(ts-last>380){ last=ts; const dir=Math.random()<.5?1:-1;
+    if(v===0 && ts-last>380){ last=ts; const dir=Math.random()<.5?1:-1;
       streaks.push({x:dir>0?-.3:1.3,y:.55+Math.random()*.35,len:.15+Math.random()*.3,v:(.012+Math.random()*.02)*dir,c:dir>0?"255,70,60":"255,235,200",w:(1.5+Math.random()*3)*dpr}); }
     for(let i=streaks.length-1;i>=0;i--){ const s=streaks[i]; s.x+=s.v;
       const x1=s.x*W, x0=(s.x-s.len*Math.sign(s.v))*W, y=s.y*H;
@@ -761,19 +841,19 @@ function onLand(i){
   }
   raf=requestAnimationFrame(frame);
   // hand off: the scene shrinks into the first face of the cube
-  let ended=false;
   function end(){
     if(ended) return; ended=true;
+    timers.forEach(clearTimeout);
     const r=cube.getBoundingClientRect();
     intro.classList.add("closing");
     intro.style.clipPath=`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px)`;
     intro.classList.add("gone");
     setTimeout(()=>{ cancelAnimationFrame(raf); intro.remove(); }, 1700);
   }
-  document.getElementById("inSkip").addEventListener("click", e=>{ e.stopPropagation(); end(); });
+  skipBtn.addEventListener("click", e=>{ e.stopPropagation(); end(); });
   intro.addEventListener("wheel", e=>{ e.preventDefault(); e.stopPropagation(); end(); }, {passive:false});
   intro.addEventListener("pointerdown", e=>{ e.stopPropagation(); });
-  setTimeout(end, 6400);
+  setTimeout(end, v===2 ? 7600 : 6400);
 })();
 
 /* ---------- mini music player ---------- */
