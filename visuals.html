@@ -114,17 +114,17 @@ const SPOTS = [
 const mobile = () => innerWidth < 760;
 
 const stack = document.getElementById("stack");
-stack.innerHTML = Array.from({length:ROWS}, (_,r) => {
+stack.innerHTML = `<div class="row" data-r="${ROWS}" data-v="1"><button class="word">anaccelle</button><div class="pops">${
+  [1,2,3].map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v/0${n}.mp4?v=1" poster="images/visuals/v/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
+}</div></div>` + Array.from({length:ROWS}, (_,r) => {
   const items = photos.slice(r*PER, r*PER+PER).map((p,k) => {
     const i = r*PER + k;
     return `<figure class="pop" data-i="${i}" data-k="${k}"><img src="${src(i,true)}" width="800" height="${Math.round(800*p.h/p.w)}" alt="anaccelle photo ${i+1}" loading="lazy"></figure>`;
   }).join("");
   return `<div class="row" data-r="${r}"><button class="word">anaccelle</button><div class="pops">${items}</div></div>`;
-}).join("") + `<div class="row" data-r="${ROWS}" data-v="1"><button class="word">anaccelle</button><div class="pops">${
-  [1,2,3].map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v/0${n}.mp4?v=1" poster="images/visuals/v/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
-}</div></div>`;
+}).join("");
 const rows = [...stack.querySelectorAll(".row")];
-const VSPOTS = [[-30,6,25],[29,2,23],[-1,-27,21]];
+const VSPOTS = [[-30,-4,25],[29,-8,23],[1,27,21]];
 
 function place(){
   const m = mobile();
