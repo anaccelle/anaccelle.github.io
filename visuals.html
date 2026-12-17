@@ -50,7 +50,8 @@
   .pops{position:absolute;left:50%;top:50%;width:0;height:0;z-index:3;pointer-events:none}
   .pop{position:absolute;width:var(--w);left:0;top:0;cursor:zoom-in;pointer-events:none;opacity:0;
        transform:translate(-50%,-50%) translate(var(--x),var(--y));transition:opacity .45s ease var(--d)}
-  .pop img{width:100%;height:auto}
+  .pop img,.pop video{width:100%;height:auto;display:block}
+  .pop.vid{cursor:default}
   .row.on .pop{opacity:1;pointer-events:auto}
   .row.on .pop:hover img{filter:brightness(1.08)}
   .lb{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.97);display:grid;grid-template-rows:1fr auto;opacity:0;visibility:hidden;transition:opacity .4s,visibility .4s}
@@ -119,13 +120,16 @@ stack.innerHTML = Array.from({length:ROWS}, (_,r) => {
     return `<figure class="pop" data-i="${i}" data-k="${k}"><img src="${src(i,true)}" width="800" height="${Math.round(800*p.h/p.w)}" alt="anaccelle photo ${i+1}" loading="lazy"></figure>`;
   }).join("");
   return `<div class="row" data-r="${r}"><button class="word">anaccelle</button><div class="pops">${items}</div></div>`;
-}).join("");
+}).join("") + `<div class="row" data-r="${ROWS}" data-v="1"><button class="word">anaccelle</button><div class="pops">${
+  [1,2,3].map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v/0${n}.mp4?v=1" poster="images/visuals/v/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
+}</div></div>`;
 const rows = [...stack.querySelectorAll(".row")];
+const VSPOTS = [[-30,6,25],[29,2,23],[-1,-27,21]];
 
 function place(){
   const m = mobile();
   rows.forEach(row => row.querySelectorAll(".pop").forEach(el => {
-    let [x,y,w] = SPOTS[+row.dataset.r % SPOTS.length][+el.dataset.k];
+    let [x,y,w] = (row.dataset.v ? VSPOTS : SPOTS[+row.dataset.r % SPOTS.length])[+el.dataset.k];
     if(m){ x *= .5; y *= 1.2; w *= 1.9; }
     el.style.setProperty("--x", `${x}vw`);
     el.style.setProperty("--y", `${y}vh`);
@@ -135,8 +139,9 @@ function place(){
 }
 place(); addEventListener("resize", place);
 
-const show = row => { rows.forEach(o => o.classList.toggle("on", o === row)); row.querySelectorAll("img").forEach(im => im.loading = "eager"); };
-const hide = row => row.classList.remove("on");
+const vids = row => row.querySelectorAll("video");
+const show = row => { rows.forEach(o => { if(o !== row) hide(o); }); row.classList.add("on"); row.querySelectorAll("img").forEach(im => im.loading = "eager"); vids(row).forEach(v => { v.preload = "auto"; v.muted = true; const pr = v.play(); if(pr) pr.catch(()=>{}); }); };
+const hide = row => { row.classList.remove("on"); vids(row).forEach(v => setTimeout(() => { if(!row.classList.contains("on")) v.pause(); }, 500)); };
 const hoverable = matchMedia("(hover: hover)").matches;
 rows.forEach(row => {
   const word = row.querySelector(".word");
@@ -146,7 +151,7 @@ rows.forEach(row => {
   }
   // touch: tap the word to fade its photos in, tap again to fade out
   word.addEventListener("click", e => { e.stopPropagation(); if(!hoverable) row.classList.contains("on") ? hide(row) : show(row); });
-  row.querySelectorAll(".pop").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); openLb(+el.dataset.i); }));
+  row.querySelectorAll(".pop").forEach(el => el.addEventListener("click", e => { e.stopPropagation(); if(el.dataset.i !== undefined) openLb(+el.dataset.i); }));
 });
 document.addEventListener("click", e => { if(!hoverable && !lb.contains(e.target)) rows.forEach(hide); });
 
