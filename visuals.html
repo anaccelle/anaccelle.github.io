@@ -115,10 +115,10 @@ const mobile = () => innerWidth < 760;
 
 // extra animation clips shown with a photo row: row index -> clip numbers
 // four anaccelle words, animation clips only (photos are kept in images/visuals for later)
-const GROUPS = [[1,2],[3],[4,5],[6]];
+const GROUPS = [[5,1],[7,2],[6,3],[4]];
 const stack = document.getElementById("stack");
 stack.innerHTML = GROUPS.map((g,r) => `<div class="row" data-r="${r}" data-n="${g.length}"><button class="word">anaccelle</button><div class="pops">${
-  g.map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v/0${n}.mp4?v=1" poster="images/visuals/v/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
+  g.map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v2/0${n}.mp4?v=1" poster="images/visuals/v2/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
 }</div></div>`).join("");
 const rows = [...stack.querySelectorAll(".row")];
 
