@@ -107,12 +107,14 @@ const PER = 3, ROWS = Math.ceil(photos.length / PER);
 
 // fixed spots for the 3 photos of each row: [x vw, y vh, width vw] (no rotation, no motion)
 const SPOTS = [
-  [[-31,0,22],[29,-6,20],[0,26,18]],
+  [[-31,0,22],[29,-6,20],[0,26,18],[-13,-27,18],[31,25,19]],
   [[30,2,22],[-29,-6,19],[-2,-27,17]],
   [[-30,-8,20],[31,4,21],[2,27,18]],
 ];
 const mobile = () => innerWidth < 760;
 
+// extra animation clips shown with a photo row: row index -> clip numbers
+const ROWVIDS = {0:[4,5]};
 const stack = document.getElementById("stack");
 stack.innerHTML = `<div class="row" data-r="${ROWS}" data-v="1"><button class="word">anaccelle</button><div class="pops">${
   [1,2,3].map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v/0${n}.mp4?v=1" poster="images/visuals/v/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
@@ -120,7 +122,7 @@ stack.innerHTML = `<div class="row" data-r="${ROWS}" data-v="1"><button class="w
   const items = photos.slice(r*PER, r*PER+PER).map((p,k) => {
     const i = r*PER + k;
     return `<figure class="pop" data-i="${i}" data-k="${k}"><img src="${src(i,true)}" width="800" height="${Math.round(800*p.h/p.w)}" alt="anaccelle photo ${i+1}" loading="lazy"></figure>`;
-  }).join("");
+  }).join("") + (ROWVIDS[r] || []).map((n,j) => `<figure class="pop vid" data-k="${PER+j}"><video src="images/visuals/v/0${n}.mp4?v=1" poster="images/visuals/v/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("");
   return `<div class="row" data-r="${r}"><button class="word">anaccelle</button><div class="pops">${items}</div></div>`;
 }).join("");
 const rows = [...stack.querySelectorAll(".row")];
