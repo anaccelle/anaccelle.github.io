@@ -219,10 +219,7 @@
   #intro.closing .in-time,#intro.closing .in-skip{opacity:0 !important;transition:opacity .3s}
   /* cover 1: full-screen animation clip */
   .in-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:fadein .9s ease forwards}
-  .in-half{position:absolute;top:0;width:50%;height:100%;transition:transform 1.5s cubic-bezier(.76,0,.24,1),filter 1.5s ease;box-shadow:0 0 60px rgba(0,0,0,.6)}
-  .in-half.l{left:0}.in-half.r{right:0}
-  #intro.open .in-half.l{transform:translateX(-101%);filter:brightness(.7)}
-  #intro.open .in-half.r{transform:translateX(101%);filter:brightness(.7)}
+  #intro.fade{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
   .covering .burger,.covering .dots,.covering .count,.covering .hint,.covering .followbar,.covering .player,.covering .mark,.covering .sitecredit{opacity:0 !important;pointer-events:none}
   .uncover .burger,.uncover .dots,.uncover .count,.uncover .followbar,.uncover .player,.uncover .sitecredit{animation:uifade 1s ease both}
   @keyframes uifade{from{opacity:0}}
@@ -781,28 +778,12 @@ function onLand(i){
     vid.src=small ? "images/cover-anim-sm.mp4?v=1" : "images/cover-anim.mp4?v=1";
     intro.insertBefore(vid, skipBtn);
     const p=vid.play(); if(p) p.catch(()=>{});
-    // exit: the frame splits down the middle and opens like a curtain onto the site
+    // exit: the clip simply fades out onto the site
     const end=()=>{
       if(ended) return; ended=true; timers.forEach(clearTimeout);
-      const W=innerWidth, H=innerHeight, dpr=Math.min(2,devicePixelRatio||1);
-      const src = vid.readyState>=2 && vid.videoWidth ? vid : null;
-      if(src){ try{ vid.pause(); }catch(_){} }
-      const halves=[0,1].map(side=>{
-        const c=document.createElement("canvas"); c.className="in-half "+(side?"r":"l");
-        c.width=Math.ceil(W/2*dpr); c.height=Math.ceil(H*dpr);
-        if(src){
-          const g=c.getContext("2d"), vw=src.videoWidth, vh=src.videoHeight, k=Math.max(W/vw,H/vh);
-          const dw=vw*k, dh=vh*k, dx=(W-dw)/2, dy=(H-dh)*.4;
-          g.setTransform(dpr,0,0,dpr,0,0);
-          try{ g.drawImage(src, dx - side*W/2, dy, dw, dh); }catch(_){}
-        }
-        intro.appendChild(c); return c;
-      });
-      if(!src){ intro.classList.add("gone"); setTimeout(()=>intro.remove(), 1500); return; }
-      vid.style.visibility="hidden"; skipBtn.style.opacity="0";
-      intro.style.background="transparent";
-      requestAnimationFrame(()=>requestAnimationFrame(()=>intro.classList.add("open")));
-      setTimeout(()=>intro.remove(), 1700);
+      skipBtn.style.opacity="0";
+      intro.classList.add("fade");
+      setTimeout(()=>{ try{ vid.pause(); }catch(_){} intro.remove(); }, 1300);
     };
     vid.addEventListener("timeupdate", ()=>{ if(vid.duration && vid.currentTime > vid.duration-0.35) end(); });
     vid.addEventListener("ended", end);
