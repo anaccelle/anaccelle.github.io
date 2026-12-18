@@ -241,6 +241,8 @@
   #intro.closing .in-time,#intro.closing .in-skip{opacity:0 !important;transition:opacity .3s}
   /* cover 1: full-screen animation clip */
   .in-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:fadein .9s ease forwards}
+  .in-vid.framed{inset:auto;left:50%;top:50%;width:min(62vw,900px,calc((100svh - 190px)*16/9));height:auto;aspect-ratio:16/9;object-fit:cover;transform:translate(-50%,-50%);border-radius:4px;box-shadow:0 0 0 1px rgba(255,255,255,.06),0 30px 90px rgba(0,0,0,.8),0 0 120px rgba(255,190,235,.10)}
+  @media(max-width:760px){.in-vid.framed{width:88vw}}
   #intro.fade{opacity:0;pointer-events:none;transition:opacity 1.2s ease}
   .covering .burger,.covering .dots,.covering .count,.covering .hint,.covering .followbar,.covering .player,.covering .mark,.covering .sitecredit{opacity:0 !important;pointer-events:none}
   .uncover .burger,.uncover .dots,.uncover .count,.uncover .followbar,.uncover .player,.uncover .sitecredit{animation:uifade 1s ease both}
@@ -787,15 +789,15 @@ function onLand(i){
   let v;
   // order: 1 animation → 2 night city (New York) with the live US Eastern time → 3–5 more animations
   // each entry: [cover type, animation clip]  (type 1 = full-screen animation, 0 = night city)
-  const ROT=[[1,""],[0,""],[1,"2"],[1,"3"],[1,"4"]];
-  let clip="";
+  const ROT=[[1,""],[0,""],[1,"2",1],[1,"3",1],[1,"4",1]];   // third value 1 = lower-res clip: shown smaller in the centre
+  let clip="", framed=0;
   { let r;
     if(forced>=1 && forced<=ROT.length) r=ROT[forced-1];
     else{
       try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); r=ROT[n%ROT.length]; }
       catch(_){ r=ROT[Math.floor(Math.random()*ROT.length)]; }
     }
-    v=r[0]; clip=r[1];
+    v=r[0]; clip=r[1]; framed=r[2]||0;
   }
   const skipBtn=document.getElementById("inSkip");
   let ended=false, raf=0, timers=[];
@@ -805,9 +807,9 @@ function onLand(i){
   if(v===1){
     intro.querySelectorAll(".in-bg,#inCanvas,.in-vig,.in-grain,.in-time,.in-title").forEach(e=>e.remove());
     intro.classList.add("anim");
-    const small=innerWidth<760 && innerHeight>innerWidth;
+    const small=!framed && innerWidth<760 && innerHeight>innerWidth;
     const vid=document.createElement("video");
-    vid.className="in-vid"; vid.muted=true; vid.defaultMuted=true; vid.playsInline=true; vid.setAttribute("playsinline",""); vid.autoplay=true; vid.preload="auto";
+    vid.className="in-vid"+(framed?" framed":""); vid.muted=true; vid.defaultMuted=true; vid.playsInline=true; vid.setAttribute("playsinline",""); vid.autoplay=true; vid.preload="auto";
     vid.poster=`images/cover-anim${clip}.jpg?v=1`;
     vid.src=small ? `images/cover-anim${clip}-sm.mp4?v=1` : `images/cover-anim${clip}.mp4?v=1`;
     intro.insertBefore(vid, skipBtn);
