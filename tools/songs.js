@@ -1,7 +1,9 @@
-// Generate one static page per release: songs/<slug>.html (data source = releases[] in index.html)
-// Run from repo root: node tools/songs.js
+// Generate one static page per release in English (songs/<slug>.html) and Japanese (ja/songs/<slug>.html).
+// Data source = releases[] in src/index.html. Run from repo root: node tools/songs.js
 const fs = require('fs');
-const s = fs.readFileSync('index.html', 'utf8');
+const { out, SITE } = require('./i18n');
+const T = (a, b) => `{%en%}${a}{%ja%}${b}{%/%}`;
+const s = fs.readFileSync('src/index.html', 'utf8');
 const src = s.slice(s.indexOf('const IMG ='), s.indexOf('];', s.indexOf('const releases')) + 2);
 const releases = new Function(src + ';return releases;')();
 
@@ -22,11 +24,13 @@ const YT = 'https://www.youtube.com/@anaccelle';
 const IG = 'https://www.instagram.com/anaccelle/';
 
 fs.mkdirSync('songs', { recursive: true });
+fs.mkdirSync('ja/songs', { recursive: true });
 const pages = [];
 // Features / collaborations (text written in our own words; facts from the linked press release)
 const features = [{
   t: 'Red Umbrella', d: '2026.09.16', id: '182jQ8weyy3VqLsFsTQ3A8', img: '419875076dc22a51878c0cad',
   artist: 'Stellartree feat. anaccelle', kindEn: 'feature', kindJa: '参加作品',
+  descEn: '“Red Umbrella” by Stellartree feat. anaccelle, released September 16, 2026: the first digital single by the MINT SOUNDS LINK unit Stellartree, with anaccelle on vocals and vocal arrangement.',
   desc: '「Red Umbrella」Stellartree feat. anaccelle（2026年9月16日配信）。MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルに、anaccelleがボーカルとボーカルアレンジで参加。',
   en: '“Red Umbrella” is the first digital single by Stellartree, a new unit on the MINT SOUNDS LINK label, featuring <a href="../about">anaccelle</a> on vocals and vocal arrangement. Released September 16, 2026. An alternative pop track where guitar and ambient textures meet English lyrics, with the nostalgic feel of a city in the rain. Starting from a broken red umbrella, it follows two people who keep walking forward, imperfect as they are. The single also includes an instrumental version.',
   jaTxt: '「Red Umbrella」は、MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルです。<a href="../about">anaccelle</a>がボーカルとボーカルアレンジで参加しています。2026年9月16日配信開始。ギターとアンビエントなサウンドに英語詞の歌声が重なる、雨の街を思わせるノスタルジックなオルタナティブ・ポップ。壊れた赤い傘から始まり、不完全なままでも歩き続ける二人の姿を描いています。カップリングにはインストゥルメンタル版を収録。',
@@ -47,8 +51,9 @@ function render(o) {
   const kindEn = o.kindEn || (debut ? 'debut single' : 'single'), kindJa = o.kindJa || (debut ? 'デビューシングル' : 'シングル');
   const newer = i === undefined ? null : releases[i - 1], older = i === undefined ? null : releases[i + 1];
   const artist = o.artist || 'anaccelle';
-  const title = `${name} | ${artist}`;
-  const desc = o.desc || `“${name}” is ${debut ? 'the' : 'a'} ${kindEn} by Japanese American singer-songwriter anaccelle, released ${en(d)}. anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。`;
+  const title = T(`${name} | ${artist}`, `${name}（${kindJa}）| ${artist}`);
+  const desc = T(o.descEn || `“${name}” is ${debut ? 'the' : 'a'} ${kindEn} by Japanese American singer-songwriter anaccelle, released ${en(d)}.`,
+                 o.desc || `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。`);
   const ld = {
     '@context': 'https://schema.org', '@type': 'MusicAlbum', name, url,
     albumReleaseType: 'https://schema.org/SingleRelease', datePublished: iso(d), image: IMG(img),
@@ -67,7 +72,7 @@ function render(o) {
 <script>try{if(/\\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)}catch(e){}</script>
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>${esc(title)}</title>
+<title>${title}</title>
 <meta name="description" content="${esc(desc)}">
 <link rel="canonical" href="${url}">
 <meta property="og:site_name" content="anaccelle">
@@ -99,6 +104,9 @@ function render(o) {
   .mark{font-size:20px;font-weight:500}
   .back{font-size:15px;letter-spacing:.12em;color:var(--muted);transition:color .2s}
   .back:hover{color:var(--fg)}
+  header .mark{margin-right:auto}
+  header .langsw{margin-right:26px}
+  @media(max-width:760px){header .langsw{margin-right:16px}}
   main{max-width:980px;margin:0 auto;padding:110px 24px 80px}
   .panel{background:#000;box-shadow:0 40px 90px -20px rgba(0,0,0,.75);padding:clamp(28px,5vw,64px)}
   .crumb{font-size:13px;letter-spacing:.14em;color:var(--muted);text-transform:lowercase}
@@ -152,7 +160,8 @@ function render(o) {
 <div class="bg"></div>
 <header>
   <a class="mark" href="../">anaccelle</a>
-  <a class="back" href="../news">← all releases</a>
+  {%langsw%}
+  <a class="back" href="../news">${T('← all releases', '← リリース一覧')}</a>
 </header>
 <main>
   <article class="panel">
@@ -160,13 +169,12 @@ function render(o) {
     <div class="song">
       <a class="cover" href="${AL(id)}" target="_blank" rel="noopener"><img src="${IMG(img)}" alt="anaccelle - ${esc(name)} cover" width="640" height="640"></a>
       <div>
-        <p class="kind">${kindEn}</p>
+        <p class="kind">${T(kindEn, kindJa)}</p>
         <h1>${esc(name)}</h1>
         <p class="by">${esc(artist)}</p>
         <p class="date"><time datetime="${iso(d)}">${d}</time></p>
-        ${o.en ? `<p class="txt">${o.en}</p>
-        <p class="ja" lang="ja">${o.jaTxt}</p>` : `<p class="txt">“${esc(name)}” is ${debut ? 'the' : 'a'} ${kindEn} by <a href="../about">anaccelle</a>, a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.</p>
-        <p class="ja" lang="ja">「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about">anaccelle</a>の${kindJa}です。${ja(d)}リリース。</p>`}
+        <p class="txt">${T(o.en || `“${esc(name)}” is ${debut ? 'the' : 'a'} ${kindEn} by <a href="../about">anaccelle</a>, a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.`,
+          o.jaTxt || `「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about">anaccelle</a>の${kindJa}です。${ja(d)}リリース。`)}</p>
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
           ${(o.links || [['apple music', APPLE_ARTIST], ['youtube', YT]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}
@@ -176,14 +184,18 @@ function render(o) {
     ${VIDEOS[sl] ? `<section class="mv"><h2>official visual teaser</h2><video controls playsinline preload="metadata" poster="${VIDEOS[sl].poster}" width="${VIDEOS[sl].w}" height="${VIDEOS[sl].h}"><source src="${VIDEOS[sl].file}" type="video/mp4"></video><a class="vm" href="${VIDEOS[sl].vimeo}" target="_blank" rel="noopener">watch on vimeo ↗</a></section>` : ''}
     <div class="player"><iframe src="https://open.spotify.com/embed/album/${id}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${esc(name)} on Spotify"></iframe></div>
     ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
-    ${o.i === undefined ? '' : `<nav class="pn">${nav(older, 'previous')}${nav(newer, 'next')}</nav>`}
+    ${o.i === undefined ? '' : `<nav class="pn">${nav(older, T('previous', '前の曲'))}${nav(newer, T('next', '次の曲'))}</nav>`}
   </article>
   <footer><a href="../">home</a><a href="../about">about</a><a href="../news">news</a><br>© 2026 anaccelle<span class="credit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></footer>
 </main>
 </body>
 </html>
 `;
-  fs.writeFileSync(`songs/${sl}.html`, html);
+  for (const lang of ['en', 'ja']) {
+    const page = out(html, lang, `/songs/${sl}`);
+    if (/\{%(en|ja|\/|langsw)%\}/.test(page)) throw new Error('unresolved token in ' + lang + ' ' + sl);
+    fs.writeFileSync(lang === 'en' ? `songs/${sl}.html` : `ja/songs/${sl}.html`, page);
+  }
   pages.push(sl);
 }
 items.forEach(render);
@@ -192,7 +204,14 @@ features.forEach(render);
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
 const base = [['', '1.0'], ['about', '0.8'], ['news', '0.8'], ['visuals', '0.7']];
-const urls = base.map(([p, pr]) => `  <url><loc>https://anaccelle.com/${p}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`)
-  .concat(pages.map(p => `  <url><loc>https://anaccelle.com/songs/${p}</loc><lastmod>${today}</lastmod><priority>0.6</priority></url>`));
-fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+const all = base.map(([p, pr]) => ['/' + p, pr]).concat(pages.map(p => ['/songs/' + p, '0.6']));
+const alt = path => { const enU = SITE + path, jaU = SITE + (path === '/' ? '/ja/' : '/ja' + path);
+  return `<xhtml:link rel="alternate" hreflang="en" href="${enU}"/><xhtml:link rel="alternate" hreflang="ja" href="${jaU}"/><xhtml:link rel="alternate" hreflang="x-default" href="${enU}"/>`; };
+const urls = [];
+for (const [path, pr] of all) {
+  const jaPath = path === '/' ? '/ja/' : '/ja' + path;
+  urls.push(`  <url><loc>${SITE}${path}</loc><lastmod>${today}</lastmod><priority>${pr}</priority>${alt(path)}</url>`);
+  urls.push(`  <url><loc>${SITE}${jaPath}</loc><lastmod>${today}</lastmod><priority>${pr}</priority>${alt(path)}</url>`);
+}
+fs.writeFileSync('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n${urls.join('\n')}\n</urlset>\n`);
 console.log('songs:', pages.join(', '));
