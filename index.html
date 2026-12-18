@@ -219,6 +219,10 @@
   #intro.closing .in-time,#intro.closing .in-skip{opacity:0 !important;transition:opacity .3s}
   /* cover 1: full-screen animation clip */
   .in-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:fadein .9s ease forwards}
+  .in-half{position:absolute;top:0;width:50%;height:100%;transition:transform 1.5s cubic-bezier(.76,0,.24,1),filter 1.5s ease;box-shadow:0 0 60px rgba(0,0,0,.6)}
+  .in-half.l{left:0}.in-half.r{right:0}
+  #intro.open .in-half.l{transform:translateX(-101%);filter:brightness(.7)}
+  #intro.open .in-half.r{transform:translateX(101%);filter:brightness(.7)}
   .covering .burger,.covering .dots,.covering .count,.covering .hint,.covering .followbar,.covering .player,.covering .mark,.covering .sitecredit{opacity:0 !important;pointer-events:none}
   .uncover .burger,.uncover .dots,.uncover .count,.uncover .followbar,.uncover .player,.uncover .sitecredit{animation:uifade 1s ease both}
   @keyframes uifade{from{opacity:0}}
@@ -404,11 +408,11 @@
   <div class="in-bg"></div>
   <canvas id="inCanvas"></canvas>
   <div class="in-vig"></div><div class="in-grain"></div>
-  <div class="in-time" id="atlTime" aria-label="Current time in Atlanta">4:00 AM</div>
+  <div class="in-time" id="atlTime" aria-label="Current time in New York">4:00 AM</div>
   <script>
   (()=>{ const el=document.getElementById("atlTime"); if(!el) return;
     let f; try{ f=new Intl.DateTimeFormat("en-US",{timeZone:"America/New_York",hour:"numeric",minute:"2-digit",second:"2-digit",hour12:true}); }catch(e){ return; }
-    const tick=()=>{ if(!el.isConnected) return clearInterval(t); el.textContent=f.format(new Date())+"  ATLANTA"; };
+    const tick=()=>{ if(!el.isConnected) return clearInterval(t); el.textContent=f.format(new Date()); };
     const t=setInterval(tick,1000); tick();
   })();
   </script>
@@ -748,19 +752,19 @@ function onLand(i){
 })();
 
 
-/* ---------- opening covers: 1 animation clip / 2 night city + Atlanta time / 3 photos ----------
-   トップページを開く／更新するたびに 1→2→3→1… の順で出ます。確認用: ?cover=1 / ?cover=2 / ?cover=3 */
+/* ---------- opening covers: 1 animation clip / 2 night city + live time ----------
+   トップページを開く／更新するたびに 1→2→1… の順で出ます。確認用: ?cover=1 / ?cover=2 （写真のカバー3は使っていません） */
 (()=>{
   const intro=document.getElementById("intro");
   const forced=+(new URLSearchParams(location.search).get("cover")||0);
   if(reduce){ intro.remove(); return; }   // トップページを開く・更新するたびにカバーが出ます
   let v;
-  // order: 1 animation clip → 2 night city with live Atlanta time → 3 photos
-  const ROT=[1,0,2];
-  if(forced>=1 && forced<=3) v=ROT[forced-1];
+  // order: 1 animation clip → 2 night city (New York) with the live US Eastern time
+  const ROT=[1,0];
+  if(forced>=1 && forced<=2) v=ROT[forced-1];
   else{
-    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=ROT[n%3]; }
-    catch(_){ v=ROT[Math.floor(Math.random()*3)]; }
+    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=ROT[n%2]; }
+    catch(_){ v=ROT[Math.floor(Math.random()*2)]; }
   }
   const skipBtn=document.getElementById("inSkip");
   let ended=false, raf=0, timers=[];
@@ -777,12 +781,27 @@ function onLand(i){
     vid.src=small ? "images/cover-anim-sm.mp4?v=1" : "images/cover-anim.mp4?v=1";
     intro.insertBefore(vid, skipBtn);
     const p=vid.play(); if(p) p.catch(()=>{});
+    // exit: the frame splits down the middle and opens like a curtain onto the site
     const end=()=>{
       if(ended) return; ended=true; timers.forEach(clearTimeout);
-      const r=cube.getBoundingClientRect();
-      intro.classList.add("closing");
-      intro.style.clipPath=`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px)`;
-      intro.classList.add("gone");
+      const W=innerWidth, H=innerHeight, dpr=Math.min(2,devicePixelRatio||1);
+      const src = vid.readyState>=2 && vid.videoWidth ? vid : null;
+      if(src){ try{ vid.pause(); }catch(_){} }
+      const halves=[0,1].map(side=>{
+        const c=document.createElement("canvas"); c.className="in-half "+(side?"r":"l");
+        c.width=Math.ceil(W/2*dpr); c.height=Math.ceil(H*dpr);
+        if(src){
+          const g=c.getContext("2d"), vw=src.videoWidth, vh=src.videoHeight, k=Math.max(W/vw,H/vh);
+          const dw=vw*k, dh=vh*k, dx=(W-dw)/2, dy=(H-dh)*.4;
+          g.setTransform(dpr,0,0,dpr,0,0);
+          try{ g.drawImage(src, dx - side*W/2, dy, dw, dh); }catch(_){}
+        }
+        intro.appendChild(c); return c;
+      });
+      if(!src){ intro.classList.add("gone"); setTimeout(()=>intro.remove(), 1500); return; }
+      vid.style.visibility="hidden"; skipBtn.style.opacity="0";
+      intro.style.background="transparent";
+      requestAnimationFrame(()=>requestAnimationFrame(()=>intro.classList.add("open")));
       setTimeout(()=>intro.remove(), 1700);
     };
     vid.addEventListener("timeupdate", ()=>{ if(vid.duration && vid.currentTime > vid.duration-0.35) end(); });
