@@ -11,11 +11,11 @@ const imgURL=v=>v.startsWith('http')?v:'https://i.scdn.co/image/ab67616d00001e02
 const songSlug=t=>t.toLowerCase().replace(/!/g,'i').replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 const songPage=x=>{const m=x.title.match(/“([^”]+)”/); const f=m&&('songs/'+songSlug(m[1])+'.html'); return (f && fs.existsSync(f)) ? f.slice(0,-5) : null;};
 const items=news.map(x=>`
-  <li class="item">
-    <a class="thumb" href="${x.links[0][1]}" target="_blank" rel="noopener"><img src="${imgURL(x.img)}" alt="${esc(x.title)}" loading="lazy" width="300" height="300"></a>
+  <li class="item" tabindex="0" role="button">
+    <div class="thumb"><img src="${imgURL(x.img)}" alt="${esc(x.title)}" loading="lazy" width="300" height="300"></div>
     <div>
       <div class="meta"><time datetime="${x.date.replace(/\./g,'-')}">${x.date}</time><span class="tag ${x.type}">${x.type}</span></div>
-      <h2>${songPage(x)?`<a href="${songPage(x)}">${T(esc(x.title),esc(jaTitle(x)))}</a>`:T(esc(x.title),esc(jaTitle(x)))}</h2>
+      <h2>${T(esc(x.title),esc(jaTitle(x)))}</h2>
       ${T(x.en?`<p class="en">${esc(x.en)}</p>`:'',`<p class="ja">${esc(x.ja)}</p>`)}
       <div class="acts">${songPage(x)?`<a href="${songPage(x)}">${T('song page →','曲ページ →')}</a>`:''}${x.links.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t} ↗</a>`).join('')}</div>
     </div>
