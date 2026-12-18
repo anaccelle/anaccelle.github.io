@@ -217,9 +217,8 @@
   .in-skip:hover{background:rgba(255,255,255,.12)}
   @keyframes fadein{to{opacity:1}}
   #intro.closing .in-time,#intro.closing .in-skip{opacity:0 !important;transition:opacity .3s}
-  /* cover 2: the cube itself spins (overlay is see-through) */
-  #intro.spin{background:transparent;transition:background-color .7s ease}
-  #intro.spin.dark{background:#000}
+  /* cover 1: full-screen animation clip */
+  .in-vid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%;opacity:0;animation:fadein .9s ease forwards}
   .covering .burger,.covering .dots,.covering .count,.covering .hint,.covering .followbar,.covering .player,.covering .mark,.covering .sitecredit{opacity:0 !important;pointer-events:none}
   .uncover .burger,.uncover .dots,.uncover .count,.uncover .followbar,.uncover .player,.uncover .sitecredit{animation:uifade 1s ease both}
   @keyframes uifade{from{opacity:0}}
@@ -749,51 +748,48 @@ function onLand(i){
 })();
 
 
-/* ---------- opening covers: 1 night drive / 3 photos (2 spinning cube is no longer used) ----------
-   トップページを開く／更新するたびに、カバー1と3が交互に出ます。確認用: ?cover=1 / ?cover=3 */
+/* ---------- opening covers: 1 animation clip / 2 night city + Atlanta time / 3 photos ----------
+   トップページを開く／更新するたびに 1→2→3→1… の順で出ます。確認用: ?cover=1 / ?cover=2 / ?cover=3 */
 (()=>{
   const intro=document.getElementById("intro");
   const forced=+(new URLSearchParams(location.search).get("cover")||0);
   if(reduce){ intro.remove(); return; }   // トップページを開く・更新するたびにカバーが出ます
   let v;
-  // cover 2 (spinning cube) is retired: rotate between cover 1 (night drive) and cover 3 (photos)
-  const ROT=[0,2];
-  if(forced===1 || forced===3) v=forced-1;
+  // order: 1 animation clip → 2 night city with live Atlanta time → 3 photos
+  const ROT=[1,0,2];
+  if(forced>=1 && forced<=3) v=ROT[forced-1];
   else{
-    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=ROT[n%2]; }
-    catch(_){ v=ROT[Math.floor(Math.random()*2)]; }
+    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=ROT[n%3]; }
+    catch(_){ v=ROT[Math.floor(Math.random()*3)]; }
   }
   const skipBtn=document.getElementById("inSkip");
   let ended=false, raf=0, timers=[];
   const later=(f,ms)=>timers.push(setTimeout(f,ms));
 
-  /* ===== cover 2: the cube spins fast, then slows down onto the first face ===== */
+  /* ===== cover 1: the animation clip, full screen, then it shrinks into the cube ===== */
   if(v===1){
     intro.querySelectorAll(".in-bg,#inCanvas,.in-vig,.in-grain,.in-time,.in-title").forEach(e=>e.remove());
-    intro.classList.add("spin","dark");
-    document.body.classList.add("covering");
-    requestAnimationFrame(()=>requestAnimationFrame(()=>intro.classList.remove("dark")));
-    const TURNS=N*3, DUR=5600, t0=performance.now();
-    spinning=true;
-    const done=()=>{
-      if(ended) return; ended=true; spinning=false; cancelAnimationFrame(raf);
-      if(anim){ cur=anim.p>.5?anim.to:cur; anim=null; }
-      if(cur!==0) go(0); else ui();
-      try{ lastTouch = Date.now() - PAUSE_MS + 4000; }catch(_){}   // rest on the first face before auto-rotation resumes
-      document.body.classList.remove("covering"); document.body.classList.add("uncover");
-      intro.remove();
+    intro.classList.add("anim");
+    const small=innerWidth<760 && innerHeight>innerWidth;
+    const vid=document.createElement("video");
+    vid.className="in-vid"; vid.muted=true; vid.defaultMuted=true; vid.playsInline=true; vid.setAttribute("playsinline",""); vid.autoplay=true; vid.preload="auto";
+    vid.poster="images/cover-anim.jpg?v=1";
+    vid.src=small ? "images/cover-anim-sm.mp4?v=1" : "images/cover-anim.mp4?v=1";
+    intro.insertBefore(vid, skipBtn);
+    const p=vid.play(); if(p) p.catch(()=>{});
+    const end=()=>{
+      if(ended) return; ended=true; timers.forEach(clearTimeout);
+      const r=cube.getBoundingClientRect();
+      intro.classList.add("closing");
+      intro.style.clipPath=`inset(${r.top}px ${innerWidth-r.right}px ${innerHeight-r.bottom}px ${r.left}px)`;
+      intro.classList.add("gone");
+      setTimeout(()=>intro.remove(), 1700);
     };
-    const tick=now=>{
-      if(!spinning) return;
-      const t=Math.min(1,(now-t0)/DUR), q=(1-Math.pow(1-t,3.2))*TURNS;
-      if(t>=1){ cur=0; anim=null; done(); return; }
-      const i=Math.floor(q);
-      cur=mod(i,N); anim={to:mod(i+1,N), axis:"y", dir:1, p:q-i, goal:1};
-      raf=requestAnimationFrame(tick);
-    };
-    raf=requestAnimationFrame(tick);
-    skipBtn.addEventListener("click", e=>{ e.stopPropagation(); done(); });
-    intro.addEventListener("wheel", e=>{ e.preventDefault(); e.stopPropagation(); done(); }, {passive:false});
+    vid.addEventListener("timeupdate", ()=>{ if(vid.duration && vid.currentTime > vid.duration-0.35) end(); });
+    vid.addEventListener("ended", end);
+    later(end, 8000);   // safety net if the clip can't play
+    skipBtn.addEventListener("click", e=>{ e.stopPropagation(); end(); });
+    intro.addEventListener("wheel", e=>{ e.preventDefault(); e.stopPropagation(); end(); }, {passive:false});
     intro.addEventListener("pointerdown", e=>{ e.stopPropagation(); });
     return;
   }
