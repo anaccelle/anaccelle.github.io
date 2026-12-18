@@ -749,19 +749,20 @@ function onLand(i){
 })();
 
 
-/* ---------- opening covers: 1 night drive / 2 spinning cube / 3 photos ----------
-   トップページを開く／更新するたびに、ちがうカバーが順番に出ます（1→2→3→1…）。確認用: ?cover=1 / ?cover=2 / ?cover=3 */
+/* ---------- opening covers: 1 night drive / 3 photos (2 spinning cube is no longer used) ----------
+   トップページを開く／更新するたびに、カバー1と3が交互に出ます。確認用: ?cover=1 / ?cover=3 */
 (()=>{
   const intro=document.getElementById("intro");
   const forced=+(new URLSearchParams(location.search).get("cover")||0);
   if(reduce){ intro.remove(); return; }   // トップページを開く・更新するたびにカバーが出ます
   let v;
-  if(forced>=1 && forced<=3) v=forced-1;
+  // cover 2 (spinning cube) is retired: rotate between cover 1 (night drive) and cover 3 (photos)
+  const ROT=[0,2];
+  if(forced===1 || forced===3) v=forced-1;
   else{
-    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=n%3; }
-    catch(_){ v=Math.floor(Math.random()*3); }
+    try{ const n=+localStorage.getItem("coverN")||0; localStorage.setItem("coverN", String(n+1)); v=ROT[n%2]; }
+    catch(_){ v=ROT[Math.floor(Math.random()*2)]; }
   }
-  if(v===1 && cur!==0) v=0;            // opened on another face (#music etc.): keep the cube where it is
   const skipBtn=document.getElementById("inSkip");
   let ended=false, raf=0, timers=[];
   const later=(f,ms)=>timers.push(setTimeout(f,ms));
