@@ -33,6 +33,12 @@ const features = [{
   links: [['all platforms', 'https://linkco.re/uxNVnHxG'], ['stellartree on x', 'https://x.com/stellartree_x']],
   press: [['PR TIMES', 'https://prtimes.jp/main/html/rd/p/000000024.000168503.html'], ['livedoor news', 'https://news.livedoor.com/article/detail/32353760/'], ['Dtimes', 'https://dtimes.jp/post-1381874/'], ['entame rush', 'https://entamerush.jp/715355/']]
 }];
+// Music videos / visual teasers shown on a song page (self-hosted file + Vimeo link)
+const VIDEOS = {
+  haven: { file: '../images/haven-teaser.mp4?v=1', poster: '../images/haven-poster.jpg?v=1', w: 1280, h: 542,
+    title: 'anaccelle – haven (Official Visual Teaser)', date: '2026-12-18', dur: 'PT30S',
+    vimeo: 'https://vimeo.com/1256408611', embed: 'https://player.vimeo.com/video/1256408611' }
+};
 const items = releases.map(([t, d, id, img], i) => ({ t, d, id, img, i }));
 function render(o) {
   const { t, d, id, img } = o, i = o.i;
@@ -78,7 +84,8 @@ function render(o) {
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <meta name="theme-color" content="#000000">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
-<script type="application/ld+json">${JSON.stringify(crumbs)}</script>
+<script type="application/ld+json">${JSON.stringify(crumbs)}</script>${VIDEOS[sl] ? `
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoObject', name: VIDEOS[sl].title, description: `Official visual teaser for “${name}” by anaccelle.`, thumbnailUrl: 'https://anaccelle.com/' + VIDEOS[sl].poster.replace('../', '').replace(/\?.*$/, ''), uploadDate: VIDEOS[sl].date, duration: VIDEOS[sl].dur, contentUrl: 'https://anaccelle.com/' + VIDEOS[sl].file.replace('../', '').replace(/\?.*$/, ''), embedUrl: VIDEOS[sl].embed, sameAs: [VIDEOS[sl].vimeo] })}</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
@@ -116,6 +123,11 @@ function render(o) {
   .pn a:last-child{flex-direction:row-reverse;text-align:right}
   .pn img{width:56px;height:56px;border-radius:3px;object-fit:cover}
   .pn small{display:block;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--muted)}
+  .mv{margin-top:clamp(28px,4vw,44px)}
+  .mv h2{font-weight:400;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+  .mv video{display:block;width:100%;height:auto;border-radius:12px;background:#000}
+  .mv .vm{display:inline-block;margin-top:10px;font-size:14px;border-bottom:1px solid #444}
+  .mv .vm:hover{border-color:var(--fg)}
   .press{margin-top:clamp(28px,4vw,44px)}
   .press h2{font-weight:400;font-size:14px;letter-spacing:.22em;text-transform:uppercase;color:var(--muted)}
   .press ul{list-style:none;display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:10px;font-size:17px}
@@ -132,6 +144,9 @@ function render(o) {
   }
   .credit{display:block;margin-top:6px;font-size:11px;letter-spacing:.04em;color:#8a8a8a;text-transform:none}.credit a{color:inherit;border-bottom:1px solid #555;transition:color .2s}.credit a:hover{color:#bbb}
 </style>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TBYZGP9JXG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-TBYZGP9JXG");</script>
 </head>
 <body>
 <div class="bg"></div>
@@ -158,6 +173,7 @@ function render(o) {
         </div>
       </div>
     </div>
+    ${VIDEOS[sl] ? `<section class="mv"><h2>official visual teaser</h2><video controls playsinline preload="metadata" poster="${VIDEOS[sl].poster}" width="${VIDEOS[sl].w}" height="${VIDEOS[sl].h}"><source src="${VIDEOS[sl].file}" type="video/mp4"></video><a class="vm" href="${VIDEOS[sl].vimeo}" target="_blank" rel="noopener">watch on vimeo ↗</a></section>` : ''}
     <div class="player"><iframe src="https://open.spotify.com/embed/album/${id}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${esc(name)} on Spotify"></iframe></div>
     ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
     ${o.i === undefined ? '' : `<nav class="pn">${nav(older, 'previous')}${nav(newer, 'next')}</nav>`}
