@@ -187,6 +187,25 @@
     .face.contactp .form textarea{height:3.4em}
   }
   /* VISUALSの写真（images/visuals.jpg） */
+  /* visuals face: a quiet, elegant shimmer that invites a click */
+  .face.visuals .photo{position:relative;overflow:hidden}
+  .face.visuals .photo::after{content:"";position:absolute;inset:-20% -60%;background:linear-gradient(105deg,transparent 42%,rgba(255,255,255,.28) 50%,transparent 58%);transform:translateX(-70%);animation:vsheen 5.5s cubic-bezier(.45,0,.2,1) 1.2s infinite;pointer-events:none}
+  @keyframes vsheen{0%{transform:translateX(-70%)}38%,100%{transform:translateX(70%)}}
+  .face.visuals .photo:hover::after{animation-duration:2.2s}
+  .face.visuals .vglow{position:relative;display:inline-block;background:linear-gradient(100deg,var(--fg) 0%,var(--fg) 40%,#fff 48%,#ffe9f6 50%,#fff 52%,var(--fg) 60%,var(--fg) 100%);background-size:260% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:vshimmer 5.5s cubic-bezier(.45,0,.2,1) 1.6s infinite;text-shadow:none}
+  @keyframes vshimmer{0%{background-position:100% 0}38%,100%{background-position:0 0}}
+  .face.visuals .spark{position:absolute;right:-.55em;top:.05em;width:.38em;height:.38em;pointer-events:none}
+  .face.visuals .spark::before,.face.visuals .spark::after{content:"";position:absolute;inset:0;background:#fff;clip-path:polygon(50% 0,58% 42%,100% 50%,58% 58%,50% 100%,42% 58%,0 50%,42% 42%);filter:drop-shadow(0 0 6px rgba(255,220,245,.9));opacity:0;animation:twinkle 5.5s ease-in-out 2.6s infinite}
+  .face.visuals .spark::after{transform:scale(.55) translate(-130%,150%);animation-delay:2.9s}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.3)}8%{opacity:1;transform:scale(1)}18%{opacity:0;transform:scale(.4)}}
+  .face.visuals .spark::after{animation-name:twinkle2}
+  @keyframes twinkle2{0%,100%{opacity:0;transform:scale(.2) translate(-130%,150%)}8%{opacity:.9;transform:scale(.55) translate(-130%,150%)}18%{opacity:0;transform:scale(.25) translate(-130%,150%)}}
+  .face.visuals .venter{display:inline-flex;align-items:center;gap:8px;margin:-4px 0 22px;padding:7px 16px;border:1px solid rgba(255,255,255,.28);border-radius:999px;font-size:12px;letter-spacing:.22em;color:#ddd;animation:vbreath 3.2s ease-in-out infinite;transition:background .3s,border-color .3s,color .3s}
+  .face.visuals .venter span{transition:transform .3s}
+  .face.visuals .venter:hover{background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.6);color:#fff}
+  .face.visuals .venter:hover span{transform:translateX(4px)}
+  @keyframes vbreath{0%,100%{box-shadow:0 0 0 0 rgba(255,225,245,0)}50%{box-shadow:0 0 18px 1px rgba(255,225,245,.22)}}
+  @media(max-width:900px){.face.visuals .venter{margin:0 0 10px;padding:5px 12px;font-size:11px}}
   .face.visuals{padding:0;display:grid;grid-template-columns:44% 1fr;align-items:center}
   .face.visuals .photo{display:block;height:100%;background:#ddd url(images/visuals.jpg?v=1) 50% 40% / cover no-repeat}
   .face.visuals .c{padding:30px clamp(24px,4vw,64px);max-width:none}
@@ -256,6 +275,12 @@
   .viewall:hover{background:#ececec;color:#000}
   @media(prefers-reduced-motion:reduce){.burst a{transition:opacity .3s}.burst.on a{animation:none}}
   /* 3ページ目の写真（images/music.jpg） */
+  .face.musicwall .watch{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-decoration:none;transition:opacity .4s}
+  .face.musicwall .watch .pl{width:clamp(60px,6vw,84px);aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative;transition:transform .35s cubic-bezier(.2,.7,.1,1),background .3s}
+  .face.musicwall .watch .pl::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
+  .face.musicwall .watch .wl{font-size:12px;letter-spacing:.28em;text-transform:lowercase;text-shadow:0 1px 12px rgba(0,0,0,.6);opacity:.9}
+  .face.musicwall .watch:hover .pl{transform:scale(1.08);background:rgba(255,255,255,.16)}
+  .face.musicwall.burstOn .watch{opacity:0;pointer-events:none}
   .face.musicwall .facevid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
   .face.musicwall{background:#000 url(images/haven-poster.jpg?v=1) 50% 50% / cover no-repeat;align-items:flex-start;padding-top:clamp(40px,10vh,110px)}
   .face.musicwall::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.12) 45%,rgba(0,0,0,.05) 100%)}
@@ -450,7 +475,7 @@
     </div><div class="shade"></div></section>
 
     <!-- 2 music (title) -->
-    <section class="face musicwall"><video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="images/haven-poster.jpg?v=1" aria-hidden="true"></video><div class="burst" id="burst" aria-hidden="true"></div><div class="c"><a class="word" id="musicWord" href="#music">music</a><a class="viewall" id="viewAll" data-go="3">view all →</a></div><div class="shade"></div></section>
+    <section class="face musicwall"><video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="images/haven-poster.jpg?v=1" aria-hidden="true"></video><a class="watch" href="https://vimeo.com/1256408611" target="_blank" rel="noopener" aria-label="Watch haven (Official Visual Teaser) on Vimeo"><span class="pl"></span><span class="wl">watch “haven”</span></a><div class="burst" id="burst" aria-hidden="true"></div><div class="c"><a class="word" id="musicWord" href="#music">music</a><a class="viewall" id="viewAll" data-go="3">view all →</a></div><div class="shade"></div></section>
 
     <!-- 3 discography -->
     <section class="face"><div class="c">
@@ -460,7 +485,8 @@
 
     <!-- 4 visuals -->
     <section class="face visuals"><a class="photo" href="visuals" aria-label="anaccelle photos"></a><div class="c">
-      <h2><a href="visuals">visuals</a></h2>
+      <h2><a href="visuals" class="vglow">visuals<i class="spark" aria-hidden="true"></i></a></h2>
+      <a class="venter" href="visuals">view visuals <span aria-hidden="true">→</span></a>
       <div class="row">
         <a class="word" href="https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U" target="_blank" rel="noopener">spotify</a>
         <a class="word" href="https://music.apple.com/us/artist/anaccelle/1825533931" target="_blank" rel="noopener">apple music</a>
