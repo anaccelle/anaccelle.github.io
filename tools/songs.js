@@ -48,7 +48,7 @@ function render(o) {
   const newer = i === undefined ? null : releases[i - 1], older = i === undefined ? null : releases[i + 1];
   const artist = o.artist || 'anaccelle';
   const title = `${name} | ${artist}`;
-  const desc = o.desc || `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。“${name}” is ${debut ? 'the' : 'a'} ${kindEn} by Japanese American singer-songwriter anaccelle, released ${en(d)}.`;
+  const desc = o.desc || `“${name}” is ${debut ? 'the' : 'a'} ${kindEn} by Japanese American singer-songwriter anaccelle, released ${en(d)}. anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。`;
   const ld = {
     '@context': 'https://schema.org', '@type': 'MusicAlbum', name, url,
     albumReleaseType: 'https://schema.org/SingleRelease', datePublished: iso(d), image: IMG(img),
@@ -61,7 +61,7 @@ function render(o) {
     { '@type': 'ListItem', position: 3, name, item: url } ] };
   const nav = (r, label) => r ? `<a href="${slug(r[0])}"><img src="${IMGs(r[3])}" alt="" width="56" height="56" loading="lazy"><span><small>${label}</small>${esc(display(r[0]))}</span></a>` : '<span></span>';
   const html = `<!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <script>try{if(/\\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)}catch(e){}</script>
@@ -72,7 +72,7 @@ function render(o) {
 <link rel="canonical" href="${url}">
 <meta property="og:site_name" content="anaccelle">
 <meta property="og:type" content="music.album">
-<meta property="og:locale" content="ja_JP">
+<meta property="og:locale" content="en_US">
 <meta property="og:title" content="${esc(title)}">
 <meta property="og:description" content="${esc(desc)}">
 <meta property="og:url" content="${url}">
