@@ -23,6 +23,20 @@ const APPLE_ARTIST = 'https://music.apple.com/artist/1825533931';
 const YT = 'https://www.youtube.com/@anaccelle';
 const IG = 'https://www.instagram.com/anaccelle/';
 
+
+// Plain, specific song blurbs: which single it is in her catalog and when it came out.
+const ORD = ['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth'];
+const AB = '<a href="../about">anaccelle</a>';
+function songTxtEn(name, d, i) {
+  const n = releases.length - i, latest = i === 0;
+  if (n === 1) return `“${esc(name)}” is ${AB}’s debut single, released ${en(d)}.`;
+  return `“${esc(name)}” is ${AB}’s ${ORD[n - 1] || n + 'th'} single${latest ? ' and her latest release' : ''}, out ${en(d)}.`;
+}
+function songTxtJa(name, d, i) {
+  const n = releases.length - i, latest = i === 0;
+  if (n === 1) return `「${esc(name)}」は${AB}のデビューシングル。${ja(d)}リリース。`;
+  return `「${esc(name)}」は${AB}の${n}枚目のシングル${latest ? 'で、最新作' : ''}。${ja(d)}リリース。`;
+}
 fs.mkdirSync('songs', { recursive: true });
 fs.mkdirSync('ja/songs', { recursive: true });
 const pages = [];
@@ -32,8 +46,8 @@ const features = [{
   artist: 'Stellartree feat. anaccelle', kindEn: 'feature', kindJa: '参加作品',
   descEn: '“Red Umbrella” by Stellartree feat. anaccelle, released September 16, 2026: the first digital single by the MINT SOUNDS LINK unit Stellartree, with anaccelle on vocals and vocal arrangement.',
   desc: '「Red Umbrella」Stellartree feat. anaccelle（2026年9月16日配信）。MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルに、anaccelleがボーカルとボーカルアレンジで参加。',
-  en: '“Red Umbrella” is the first digital single by Stellartree, a new unit on the MINT SOUNDS LINK label, featuring <a href="../about">anaccelle</a> on vocals and vocal arrangement. Released September 16, 2026. An alternative pop track where guitar and ambient textures meet English lyrics, with the nostalgic feel of a city in the rain. Starting from a broken red umbrella, it follows two people who keep walking forward, imperfect as they are. The single also includes an instrumental version.',
-  jaTxt: '「Red Umbrella」は、MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルです。<a href="../about">anaccelle</a>がボーカルとボーカルアレンジで参加しています。2026年9月16日配信開始。ギターとアンビエントなサウンドに英語詞の歌声が重なる、雨の街を思わせるノスタルジックなオルタナティブ・ポップ。壊れた赤い傘から始まり、不完全なままでも歩き続ける二人の姿を描いています。カップリングにはインストゥルメンタル版を収録。',
+  en: '“Red Umbrella” is the first digital single by Stellartree, a new unit on the MINT SOUNDS LINK label, featuring <a href="../about">anaccelle</a> on vocals and vocal arrangement. Released September 16, 2026. It is an alternative pop song built on guitar and ambient sounds, with English lyrics. The story starts with a broken red umbrella and follows two people who keep walking anyway. An instrumental version is included.',
+  jaTxt: '「Red Umbrella」は、MINT SOUNDS LINKの新ユニットStellartreeの1stデジタルシングルです。<a href="../about">anaccelle</a>がボーカルとボーカルアレンジで参加しています。2026年9月16日配信開始。ギターとアンビエントな音に英語詞をのせたオルタナティブ・ポップで、壊れた赤い傘をきっかけに、それでも歩き続ける二人を描いた曲です。インストゥルメンタル版も収録。',
   links: [['all platforms', 'https://linkco.re/uxNVnHxG'], ['stellartree on x', 'https://x.com/stellartree_x']],
   press: [['PR TIMES', 'https://prtimes.jp/main/html/rd/p/000000024.000168503.html'], ['livedoor news', 'https://news.livedoor.com/article/detail/32353760/'], ['Dtimes', 'https://dtimes.jp/post-1381874/'], ['entame rush', 'https://entamerush.jp/715355/']]
 }];
@@ -173,8 +187,7 @@ function render(o) {
         <h1>${esc(name)}</h1>
         <p class="by">${esc(artist)}</p>
         <p class="date"><time datetime="${iso(d)}">${d}</time></p>
-        <p class="txt">${T(o.en || `“${esc(name)}” is ${debut ? 'the' : 'a'} ${kindEn} by <a href="../about">anaccelle</a>, a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. Released ${en(d)}.`,
-          o.jaTxt || `「${esc(name)}」は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター、<a href="../about">anaccelle</a>の${kindJa}です。${ja(d)}リリース。`)}</p>
+        <p class="txt">${T(o.en || songTxtEn(name, d, i), o.jaTxt || songTxtJa(name, d, i))}</p>
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
           ${(o.links || [['apple music', APPLE_ARTIST], ['youtube', YT]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}

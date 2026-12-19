@@ -4,7 +4,8 @@ const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/"/g,'&quot;')
 // ---- news.html
 let n=fs.readFileSync('src/news.html','utf8');
 const T=(en,ja)=>`{%en%}${en}{%ja%}${ja}{%/%}`;
-const jaTitle=x=>{ if(x.jaTitle) return x.jaTitle; const m=x.title.match(/“([^”]+)”/); return (x.type==='release'&&m)?`ニューシングル「${m[1]}」リリース！`:x.title; };
+const jaTitle=x=>{ if(x.jaTitle) return x.jaTitle; const m=x.title.match(/“([^”]+)”/); if(m&&x.type==='release') return `ニューシングル「${m[1]}」リリース！`; if(m&&x.type==='debut') return `デビューシングル「${m[1]}」リリース！`; return x.title; };
+const coverAlt=x=>{ const m=x.title.match(/“([^”]+)”/); return m?`${m[1]} cover art`:x.title; };
 const dataSrc=n.slice(n.indexOf('const SP_ALBUM'), n.indexOf('const imgURL'));
 const news=new Function(dataSrc+';return news;')();
 const imgURL=v=>v.startsWith('http')?v:'https://i.scdn.co/image/ab67616d00001e02'+v;
@@ -12,7 +13,7 @@ const songSlug=t=>t.toLowerCase().replace(/!/g,'i').replace(/[^a-z0-9]+/g,'-').r
 const songPage=x=>{const m=x.title.match(/“([^”]+)”/); const f=m&&('songs/'+songSlug(m[1])+'.html'); return (f && fs.existsSync(f)) ? f.slice(0,-5) : null;};
 const items=news.map(x=>`
   <li class="item" tabindex="0" role="button">
-    <div class="thumb"><img src="${imgURL(x.img)}" alt="${esc(x.title)}" loading="lazy" width="300" height="300"></div>
+    <div class="thumb"><img src="${imgURL(x.img)}" alt="${esc(coverAlt(x))}" loading="lazy" width="300" height="300"></div>
     <div>
       <div class="meta"><time datetime="${x.date.replace(/\./g,'-')}">${x.date}</time><span class="tag ${x.type}">${x.type}</span></div>
       <h2>${T(esc(x.title),esc(jaTitle(x)))}</h2>

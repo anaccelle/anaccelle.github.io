@@ -211,7 +211,8 @@ stack.querySelectorAll(".word").forEach(w => io.observe(w));
 
 /* ---------- viewer ---------- */
 const lb = document.getElementById("lb"), img = document.getElementById("lbImg"), strip = document.getElementById("lbStrip");
-strip.innerHTML = photos.map((_,i) => `<button aria-label="photo ${i+1}"><img src="${src(i,true)}" alt="" loading="lazy"></button>`).join("");
+// photo viewer stays ready for when photos come back; build its thumbnails only if a photo is on the page
+strip.innerHTML = document.querySelector(".pop[data-i]") ? photos.map((_,i) => `<button aria-label="photo ${i+1}"><img src="${src(i,true)}" alt="" loading="lazy"></button>`).join("") : "";
 const thumbs = [...strip.children];
 let cur = 0;
 function showLb(i){
