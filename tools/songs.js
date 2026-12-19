@@ -54,7 +54,7 @@ const features = [{
 // Music videos / visual teasers shown on a song page (self-hosted file + Vimeo link)
 const VIDEOS = {
   haven: { file: '../images/haven-teaser.mp4?v=1', poster: '../images/haven-poster.jpg?v=1', w: 1280, h: 542,
-    title: 'anaccelle – haven (Official Visual Teaser)', date: '2026-12-18', dur: 'PT30S',
+    title: 'anaccelle – haven (Official Visual Teaser)', date: '2026-12-18T00:00:00-05:00', dur: 'PT30S',
     vimeo: 'https://vimeo.com/1256408611', embed: 'https://player.vimeo.com/video/1256408611' }
 };
 const items = releases.map(([t, d, id, img], i) => ({ t, d, id, img, i }));
