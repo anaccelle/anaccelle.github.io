@@ -53,9 +53,13 @@ const features = [{
 }];
 // Music videos / visual teasers shown on a song page (self-hosted file + Vimeo link)
 const VIDEOS = {
-  haven: { file: '../images/haven-teaser.mp4?v=1', poster: '../images/haven-poster.jpg?v=1', w: 1280, h: 542,
+  haven: { file: '../images/haven-mv.mp4?v=1', poster: '../images/haven-mv.jpg?v=1', w: 1280, h: 542, label: 'official visual teaser',
     title: 'anaccelle – haven (Official Visual Teaser)', date: '2026-12-18T00:00:00-05:00', dur: 'PT30S',
-    vimeo: 'https://vimeo.com/1256408611', embed: 'https://player.vimeo.com/video/1256408611' }
+    vimeo: 'https://vimeo.com/1256408611', embed: 'https://player.vimeo.com/video/1256408611' },
+  honeycrisp: { file: '../images/honeycrisp-mv.mp4?v=1', poster: '../images/honeycrisp-mv.jpg?v=1', w: 1280, h: 542, label: 'official visual',
+    title: 'anaccelle – honeycrisp (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT21S' },
+  'my-side': { file: '../images/my-side-mv.mp4?v=1', poster: '../images/my-side-mv.jpg?v=1', w: 1280, h: 542, label: 'official visual',
+    title: 'anaccelle – my side (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT24S' }
 };
 const items = releases.map(([t, d, id, img], i) => ({ t, d, id, img, i }));
 function render(o) {
@@ -104,7 +108,7 @@ function render(o) {
 <meta name="theme-color" content="#000000">
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <script type="application/ld+json">${JSON.stringify(crumbs)}</script>${VIDEOS[sl] ? `
-<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoObject', name: VIDEOS[sl].title, description: `Official visual teaser for “${name}” by anaccelle.`, thumbnailUrl: 'https://anaccelle.com/' + VIDEOS[sl].poster.replace('../', '').replace(/\?.*$/, ''), uploadDate: VIDEOS[sl].date, duration: VIDEOS[sl].dur, contentUrl: 'https://anaccelle.com/' + VIDEOS[sl].file.replace('../', '').replace(/\?.*$/, ''), embedUrl: VIDEOS[sl].embed, sameAs: [VIDEOS[sl].vimeo] })}</script>` : ''}
+<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@type': 'VideoObject', name: VIDEOS[sl].title, description: `${VIDEOS[sl].label.replace(/^o/, "O")} for “${name}” by anaccelle.`, thumbnailUrl: 'https://anaccelle.com/' + VIDEOS[sl].poster.replace('../', '').replace(/\?.*$/, ''), uploadDate: VIDEOS[sl].date, duration: VIDEOS[sl].dur, contentUrl: 'https://anaccelle.com/' + VIDEOS[sl].file.replace('../', '').replace(/\?.*$/, ''), embedUrl: VIDEOS[sl].embed, sameAs: VIDEOS[sl].vimeo ? [VIDEOS[sl].vimeo] : undefined })}</script>` : ''}
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
@@ -194,7 +198,7 @@ function render(o) {
         </div>
       </div>
     </div>
-    ${VIDEOS[sl] ? `<section class="mv"><h2>official visual teaser</h2><video controls playsinline preload="metadata" poster="${VIDEOS[sl].poster}" width="${VIDEOS[sl].w}" height="${VIDEOS[sl].h}"><source src="${VIDEOS[sl].file}" type="video/mp4"></video><a class="vm" href="${VIDEOS[sl].vimeo}" target="_blank" rel="noopener">watch on vimeo ↗</a></section>` : ''}
+    ${VIDEOS[sl] ? `<section class="mv"><h2>${VIDEOS[sl].label}</h2><video controls playsinline preload="metadata" poster="${VIDEOS[sl].poster}" width="${VIDEOS[sl].w}" height="${VIDEOS[sl].h}"><source src="${VIDEOS[sl].file}" type="video/mp4"></video>${VIDEOS[sl].vimeo ? `<a class="vm" href="${VIDEOS[sl].vimeo}" target="_blank" rel="noopener">watch on vimeo ↗</a>` : ''}</section>` : ''}
     <div class="player"><iframe src="https://open.spotify.com/embed/album/${id}?utm_source=generator&theme=0" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" title="${esc(name)} on Spotify"></iframe></div>
     ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
     ${o.i === undefined ? '' : `<nav class="pn">${nav(older, T('previous', '前の曲'))}${nav(newer, T('next', '次の曲'))}</nav>`}

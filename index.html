@@ -284,14 +284,30 @@
   .viewall:hover{background:#ececec;color:#000}
   @media(prefers-reduced-motion:reduce){.burst a{transition:opacity .3s}.burst.on a{animation:none}}
   /* 3ページ目の写真（/images/music.jpg） */
-  .face.musicwall .watch{position:absolute;left:50%;top:54%;transform:translate(-50%,-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;color:#fff;text-decoration:none;transition:opacity .4s}
-  .face.musicwall .watch .pl{width:clamp(60px,6vw,84px);aspect-ratio:1;border-radius:50%;border:1.5px solid rgba(255,255,255,.75);background:rgba(0,0,0,.22);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);position:relative;transition:transform .35s cubic-bezier(.2,.7,.1,1),background .3s}
-  .face.musicwall .watch .pl::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:11px 0 11px 18px;border-color:transparent transparent transparent #fff}
-  .face.musicwall .watch .wl{font-size:12px;letter-spacing:.28em;text-transform:lowercase;text-shadow:0 1px 12px rgba(0,0,0,.6);opacity:.9}
-  .face.musicwall .watch:hover .pl{transform:scale(1.08);background:rgba(255,255,255,.16)}
-  .face.musicwall.burstOn .watch{opacity:0;pointer-events:none}
+  /* music videos: menu on the face + player overlay */
+  .face.musicwall .mvmenu{position:absolute;left:50%;bottom:clamp(70px,13vh,130px);transform:translateX(-50%);z-index:3;display:flex;flex-direction:column;align-items:center;gap:12px;transition:opacity .4s;width:max-content;max-width:92%}
+  .face.musicwall .mvl{font-size:11px;letter-spacing:.3em;text-transform:uppercase;color:rgba(255,255,255,.75);text-shadow:0 1px 10px rgba(0,0,0,.7)}
+  .face.musicwall .mvb{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .face.musicwall .mvb button{display:inline-flex;align-items:center;gap:9px;padding:9px 16px 9px 12px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.32);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);color:#fff;font:inherit;font-size:clamp(14px,1.2vw,17px);letter-spacing:.06em;cursor:pointer;transition:background .25s,border-color .25s,transform .25s}
+  .face.musicwall .mvb button:hover{background:rgba(255,255,255,.14);transform:translateY(-2px)}
+  .face.musicwall .mvb button.now{border-color:#fff;background:rgba(255,255,255,.16)}
+  .face.musicwall .mvb .pl{width:0;height:0;border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #fff}
+  .face.musicwall.burstOn .mvmenu{opacity:0;pointer-events:none}
+  @media(max-width:760px){.face.musicwall .mvb button{padding:8px 13px 8px 10px;font-size:14px}}
+  .mvp{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.9);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:60px 16px 30px;opacity:0;pointer-events:none;transition:opacity .35s}
+  body.mvopen .mvp{opacity:1;pointer-events:auto}
+  .mvp video{width:min(1100px,94vw);max-height:70vh;aspect-ratio:1280/542;background:#000;border-radius:6px;box-shadow:0 30px 90px rgba(0,0,0,.8)}
+  .mvp .mvx{position:absolute;top:14px;right:16px;width:46px;height:46px;border:0;background:none;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.8}
+  .mvp .mvx:hover{opacity:1}
+  .mvp .mvtabs{display:flex;flex-wrap:wrap;justify-content:center;gap:8px}
+  .mvp .mvtabs button{padding:8px 16px;border-radius:999px;border:1px solid rgba(255,255,255,.25);background:none;color:#bbb;font:inherit;font-size:15px;letter-spacing:.06em;cursor:pointer;transition:all .2s}
+  .mvp .mvtabs button[aria-current]{color:#000;background:#fff;border-color:#fff}
+  .mvp .mvtabs button:hover{color:#fff;border-color:#fff}
+  .mvp .mvtabs button[aria-current]:hover{color:#000}
+  .mvp .mvsong{font-size:14px;letter-spacing:.1em;color:#cfcfcf;border-bottom:1px solid #555}
+  .mvp .mvsong:hover{color:#fff;border-color:#fff}
   .face.musicwall .facevid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
-  .face.musicwall{background:#000 url(/images/haven-poster.jpg?v=1) 50% 50% / cover no-repeat;align-items:flex-start;padding-top:clamp(40px,10vh,110px)}
+  .face.musicwall{background:#000 url(/images/mv-montage.jpg?v=1) 50% 50% / cover no-repeat;align-items:flex-start;padding-top:clamp(40px,10vh,110px)}
   .face.musicwall::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.12) 45%,rgba(0,0,0,.05) 100%)}
   .face.musicwall .word{font-size:clamp(34px,4.2vw,60px);letter-spacing:.08em;text-shadow:0 2px 24px rgba(0,0,0,.35)}
   .face.musicwall .word::after{height:2px}
@@ -496,7 +512,7 @@
     </div><div class="shade"></div></section>
 
     <!-- 2 music (title) -->
-    <section class="face musicwall"><video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="/images/haven-poster.jpg?v=1" aria-hidden="true"></video><a class="watch" href="https://vimeo.com/1256408611" target="_blank" rel="noopener" aria-label="Watch haven (Official Visual Teaser) on Vimeo"><span class="pl"></span><span class="wl">watch “haven”</span></a><div class="burst" id="burst" aria-hidden="true"></div><div class="c"><a class="word" id="musicWord" href="#music">music</a><a class="viewall" id="viewAll" data-go="3">view all →</a></div><div class="shade"></div></section>
+    <section class="face musicwall"><video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="/images/mv-montage.jpg?v=1" aria-hidden="true"></video><nav class="mvmenu" aria-label="music videos"><span class="mvl">watch the videos</span><div class="mvb"><button type="button" data-mv="0"><i class="pl"></i>haven</button><button type="button" data-mv="1"><i class="pl"></i>honeycrisp</button><button type="button" data-mv="2"><i class="pl"></i>my side</button></div></nav><div class="burst" id="burst" aria-hidden="true"></div><div class="c"><a class="word" id="musicWord" href="#music">music</a><a class="viewall" id="viewAll" data-go="3">view all →</a></div><div class="shade"></div></section>
 
     <!-- 3 discography -->
     <section class="face"><div class="c">
@@ -662,6 +678,7 @@ document.addEventListener("click", e=>{
 /* wheel / trackpad（縦スクロール→縦、横スクロール→横） */
 let lock = false, accX = 0, accY = 0;
 addEventListener("wheel", e=>{
+  if(document.body.classList.contains("mvopen")) return;
   e.preventDefault();
   if(lock) return;
   accX += e.deltaX; accY += e.deltaY;
@@ -707,6 +724,7 @@ stage.addEventListener("click", e=>{ if(moved){ e.preventDefault(); e.stopPropag
 
 /* keyboard（↑↓は縦、←→は横） */
 addEventListener("keydown", e=>{
+  if(document.body.classList.contains("mvopen")) return;
   if(e.target.closest && e.target.closest("input, textarea, select")) return;
   if(["ArrowDown","PageDown"," "].includes(e.key)){ e.preventDefault(); step(1); }
   if(["ArrowUp","PageUp"].includes(e.key)){ e.preventDefault(); step(-1); }
@@ -941,7 +959,7 @@ let touched = false, lastTouch = 0, autoAxis = "y";
 function autoTick(){
   if(reduce || dragging || anim || document.hidden) return;
   if(document.getElementById("intro")) return;
-  if(document.body.classList.contains("open")) return;
+  if(document.body.classList.contains("open") || document.body.classList.contains("mvopen")) return;
   if(Date.now() - lastTouch < PAUSE_MS) return;
   const a = document.activeElement;
   if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
@@ -958,10 +976,36 @@ setInterval(autoTick, AUTO_MS);
 </script>
 <p class="sitecredit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></p>
 <script>
+/* music face: a 15-second montage (5 s of each video) plays behind a menu of the three videos */
+const MVS = [
+  { t:"haven",      file:"/images/haven-mv.mp4?v=1",      poster:"/images/haven-mv.jpg?v=1",      page:"songs/haven" },
+  { t:"honeycrisp", file:"/images/honeycrisp-mv.mp4?v=1", poster:"/images/honeycrisp-mv.jpg?v=1", page:"songs/honeycrisp" },
+  { t:"my side",    file:"/images/my-side-mv.mp4?v=1",    poster:"/images/my-side-mv.jpg?v=1",    page:"songs/my-side" }
+];
 (()=>{ const v=document.getElementById("musicVid"); if(!v) return;
-  v.src = innerWidth < 760 ? "/images/haven-sm.mp4?v=1" : "/images/haven.mp4?v=1";
+  v.src = innerWidth < 760 ? "/images/mv-montage-sm.mp4?v=1" : "/images/mv-montage.mp4?v=1";
   v.muted = true; const p = v.play(); if(p) p.catch(()=>{});
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ v.removeAttribute("autoplay"); v.pause(); }
+  // light up the menu button of the video the montage is showing
+  const btns=[...document.querySelectorAll(".mvmenu button")];
+  v.addEventListener("timeupdate", ()=>{ const k=Math.min(2, Math.floor(v.currentTime/5)); btns.forEach((b,i)=>b.classList.toggle("now", i===k)); });
+
+  // player
+  const box=document.createElement("div"); box.className="mvp"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true"); box.setAttribute("aria-label","music video");
+  box.innerHTML=`<button class="mvx" type="button" aria-label="close">×</button><video controls playsinline preload="none"></video>
+    <div class="mvtabs">${MVS.map((m,i)=>`<button type="button" data-i="${i}">${m.t}</button>`).join("")}</div>
+    <a class="mvsong" href="#">song page →</a>`;
+  document.body.appendChild(box);
+  const pv=box.querySelector("video"), tabs=[...box.querySelectorAll(".mvtabs button")], song=box.querySelector(".mvsong");
+  const load=i=>{ const m=MVS[i]; pv.poster=m.poster; pv.src=m.file; song.href=m.page;
+    tabs.forEach((b,j)=>b.toggleAttribute("aria-current", j===i)); const pr=pv.play(); if(pr) pr.catch(()=>{}); };
+  const open=i=>{ document.body.classList.add("mvopen"); v.pause(); load(i); box.querySelector(".mvx").focus({preventScroll:true}); };
+  const close=()=>{ document.body.classList.remove("mvopen"); pv.pause(); pv.removeAttribute("src"); pv.load(); const pr=v.play(); if(pr) pr.catch(()=>{}); lastTouch=Date.now(); };
+  btns.forEach(b=>b.addEventListener("click", e=>{ e.stopPropagation(); open(+b.dataset.mv); }));
+  tabs.forEach(b=>b.addEventListener("click", ()=>load(+b.dataset.i)));
+  box.querySelector(".mvx").addEventListener("click", close);
+  box.addEventListener("click", e=>{ if(e.target===box) close(); });
+  addEventListener("keydown", e=>{ if(e.key==="Escape" && document.body.classList.contains("mvopen")) close(); });
 })();
 </script>
 </body>
