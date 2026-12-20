@@ -67,7 +67,10 @@
   .tag.press{border-color:#8a7a5a;color:#e2cf9f}
   .tag.debut{border-color:#6a6a8a;color:#c8c8ef}
   .item h2{font-weight:400;font-size:clamp(18px,1.6vw,22px);line-height:1.25;margin:8px 0 0}
-  .item .en,.item .ja,.item .acts{display:none}   /* full text and links appear when the card is opened */
+  .item .en,.item .ja,.item .acts,.item .nvid{display:none}
+  .item .vbadge{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:#fff}
+  .item .vbadge::before{content:"";border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent #fff}
+  .nv-card video{display:block;width:100%;aspect-ratio:16/9;background:#000}   /* full text and links appear when the card is opened */
   .en{font-weight:300;font-size:15px;color:#d6d6d6;line-height:1.6}
   .ja{font-family:"Noto Sans JP",system-ui,sans-serif;font-weight:300;font-size:14px;color:#bdbdbd;line-height:1.8}
   .acts{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;letter-spacing:.06em;text-transform:lowercase}
@@ -251,10 +254,10 @@
     </div>
   </li>
   <li class="item" tabindex="0" role="button">
-    <div class="thumb"><img src="https://i.scdn.co/image/ab67616d00001e0265b1b8b9fd2651e1f24b6001" alt="4AM cover art" loading="lazy" width="300" height="300"></div>
+    <div class="thumb"><img src="https://i.scdn.co/image/ab67616d00001e0265b1b8b9fd2651e1f24b6001" alt="4AM cover art" loading="lazy" width="300" height="300"></div><span class="vbadge">video</span>
     <div>
       <div class="meta"><time datetime="2025-07-11">2025.07.11</time><span class="tag debut">debut</span></div>
-      <h2>Debut single “4AM” is out now!</h2>
+      <video class="nvid" controls playsinline preload="none" poster="/images/4am-mv.jpg?v=1" src="/images/4am-mv.mp4?v=1"></video><h2>Debut single “4AM” is out now!</h2>
       
       <div class="acts"><a href="songs/4am">song page →</a><a href="https://open.spotify.com/album/1cdPYzdXGqh9wV4Wq9YoCF" target="_blank" rel="noopener">listen on spotify ↗</a><a href="https://www.youtube.com/watch?v=d91HGtwNPnk" target="_blank" rel="noopener">youtube ↗</a></div>
     </div>
@@ -310,6 +313,7 @@ const news = [
     links:[["listen on spotify", SP_ALBUM("4ZJj3pjwUxQaeUngHk6EnE")]] },
   { date:"2025.07.11", type:"debut", title:"Debut single “4AM” is out now!",
     ja:"2025年7月11日、デビューシングル「4AM」をリリースしました！", img:"65b1b8b9fd2651e1f24b6001",
+    video:"/images/4am-mv.mp4?v=1", poster:"/images/4am-mv.jpg?v=1",
     links:[["listen on spotify", SP_ALBUM("1cdPYzdXGqh9wV4Wq9YoCF")],["youtube","https://www.youtube.com/watch?v=d91HGtwNPnk"]] },
 ];
 
@@ -331,14 +335,17 @@ document.getElementById("yr").textContent = new Date().getFullYear();
   const nv=document.getElementById("nv"), track=document.getElementById("nvTrack");
   const big=src=>src.replace("ab67616d00001e02","ab67616d0000b273");
   track.innerHTML=items.map(it=>{
-    const img=it.querySelector(".thumb img"), body=it.querySelector(".item>div:last-child");
-    return `<div class="nv-slide"><article class="nv-card"><img src="${big(img.getAttribute("src"))}" alt="${img.alt.replace(/"/g,"&quot;")}" loading="lazy"><div class="nv-body">${body.innerHTML}</div></article></div>`;
+    const img=it.querySelector(".thumb img"), body=it.querySelector(".item>div:last-child").cloneNode(true);
+    const vid=body.querySelector(".nvid"); if(vid) vid.remove();
+    const top = vid ? vid.outerHTML.replace('class="nvid"','') : `<img src="${big(img.getAttribute("src"))}" alt="${img.alt.replace(/"/g,"&quot;")}" loading="lazy">`;
+    return `<div class="nv-slide"><article class="nv-card">${top}<div class="nv-body">${body.innerHTML}</div></article></div>`;
   }).join("");
   const slides=[...track.children];
   document.getElementById("nvT").textContent=slides.length;
   let idx=0, open=false;
   const W=()=>track.clientWidth;
-  const mark=()=>{ idx=Math.round(track.scrollLeft/W()); slides.forEach((s,i)=>s.classList.toggle("cur",i===idx));
+  const stopVids=()=>track.querySelectorAll("video").forEach(v=>{ if(!v.closest(".nv-slide.cur")||!open) v.pause(); });
+  const mark=()=>{ idx=Math.round(track.scrollLeft/W()); slides.forEach((s,i)=>s.classList.toggle("cur",i===idx)); stopVids();
     document.getElementById("nvN").textContent=idx+1;
     document.getElementById("nvL").disabled=idx===0; document.getElementById("nvR").disabled=idx===slides.length-1; };
   track.addEventListener("scroll",()=>requestAnimationFrame(mark),{passive:true});
@@ -351,7 +358,7 @@ document.getElementById("yr").textContent = new Date().getFullYear();
   }
   function hide(fromPop){
     if(!open) return; open=false;
-    nv.classList.remove("on"); document.body.style.overflow=""; track.style.transform=""; nv.style.opacity="";
+    nv.classList.remove("on"); document.body.style.overflow=""; stopVids(); track.style.transform=""; nv.style.opacity="";
     if(!fromPop && history.state && history.state.nv){ try{ history.back(); }catch(_){} }
     items[idx] && items[idx].focus({preventScroll:true});
   }

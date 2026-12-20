@@ -58,6 +58,8 @@ const VIDEOS = {
     vimeo: 'https://vimeo.com/1256408611', embed: 'https://player.vimeo.com/video/1256408611' },
   honeycrisp: { file: '../images/honeycrisp-mv.mp4?v=1', poster: '../images/honeycrisp-mv.jpg?v=1', w: 1280, h: 542, label: 'official visual',
     title: 'anaccelle – honeycrisp (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT21S' },
+  '4am': { file: '../images/4am-mv.mp4?v=1', poster: '../images/4am-mv.jpg?v=1', w: 1280, h: 720, label: 'official visual',
+    title: 'anaccelle – 4AM (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT31S' },
   'my-side': { file: '../images/my-side-mv.mp4?v=1', poster: '../images/my-side-mv.jpg?v=1', w: 1280, h: 542, label: 'official visual',
     title: 'anaccelle – my side (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT24S' }
 };
