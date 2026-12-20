@@ -307,7 +307,7 @@
   .mvp .mvsong{font-size:14px;letter-spacing:.1em;color:#cfcfcf;border-bottom:1px solid #555}
   .mvp .mvsong:hover{color:#fff;border-color:#fff}
   .face.musicwall .facevid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;pointer-events:none}
-  .face.musicwall{background:#000 url(/images/mv-montage.jpg?v=2) 50% 50% / cover no-repeat;align-items:flex-start;padding-top:clamp(40px,10vh,110px)}
+  .face.musicwall{background:#000 url(/images/mv-montage.jpg?v=3) 50% 50% / cover no-repeat;align-items:flex-start;padding-top:clamp(40px,10vh,110px)}
   .face.musicwall::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(180deg,rgba(0,0,0,.42) 0%,rgba(0,0,0,.12) 45%,rgba(0,0,0,.05) 100%)}
   .face.musicwall .word{font-size:clamp(34px,4.2vw,60px);letter-spacing:.08em;text-shadow:0 2px 24px rgba(0,0,0,.35)}
   .face.musicwall .word::after{height:2px}
@@ -512,7 +512,7 @@
     </div><div class="shade"></div></section>
 
     <!-- 2 music (title) -->
-    <section class="face musicwall"><video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="/images/mv-montage.jpg?v=2" aria-hidden="true"></video><nav class="mvmenu" aria-label="music videos"><span class="mvl">watch the videos</span><div class="mvb"><button type="button" data-mv="0"><i class="pl"></i>haven</button><button type="button" data-mv="1"><i class="pl"></i>honeycrisp</button><button type="button" data-mv="2"><i class="pl"></i>my side</button></div></nav><div class="burst" id="burst" aria-hidden="true"></div><div class="c"><a class="word" id="musicWord" href="#music">music videos</a><a class="viewall" id="viewAll" data-go="3">view all →</a></div><div class="shade"></div></section>
+    <section class="face musicwall"><video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="/images/mv-montage.jpg?v=3" aria-hidden="true"></video><nav class="mvmenu" aria-label="music videos"><span class="mvl">watch the videos</span><div class="mvb"><button type="button" data-mv="0"><i class="pl"></i>haven</button><button type="button" data-mv="1"><i class="pl"></i>honeycrisp</button><button type="button" data-mv="2"><i class="pl"></i>my side</button><button type="button" data-mv="3"><i class="pl"></i>4am</button></div></nav><div class="burst" id="burst" aria-hidden="true"></div><div class="c"><a class="word" id="musicWord" href="#music">music videos</a><a class="viewall" id="viewAll" data-go="3">view all →</a></div><div class="shade"></div></section>
 
     <!-- 3 discography -->
     <section class="face"><div class="c">
@@ -976,19 +976,20 @@ setInterval(autoTick, AUTO_MS);
 </script>
 <p class="sitecredit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></p>
 <script>
-/* music face: a 15-second montage (5 s of each video) plays behind a menu of the three videos */
+/* music face: a 20-second montage (5 s of each video) plays behind a menu of the three videos */
 const MVS = [
   { t:"haven",      file:"/images/haven-mv.mp4?v=2",      poster:"/images/haven-mv.jpg?v=2",      page:"songs/haven" },
   { t:"honeycrisp", file:"/images/honeycrisp-mv.mp4?v=2", poster:"/images/honeycrisp-mv.jpg?v=2", page:"songs/honeycrisp" },
-  { t:"my side",    file:"/images/my-side-mv.mp4?v=2",    poster:"/images/my-side-mv.jpg?v=2",    page:"songs/my-side" }
+  { t:"my side",    file:"/images/my-side-mv.mp4?v=2",    poster:"/images/my-side-mv.jpg?v=2",    page:"songs/my-side" },
+  { t:"4am",        file:"/images/4am-mv.mp4?v=2",        poster:"/images/4am-mv.jpg?v=2",        page:"songs/4am" }
 ];
 (()=>{ const v=document.getElementById("musicVid"); if(!v) return;
-  v.src = innerWidth < 760 ? "/images/mv-montage-sm.mp4?v=2" : "/images/mv-montage.mp4?v=2";
+  v.src = innerWidth < 760 ? "/images/mv-montage-sm.mp4?v=3" : "/images/mv-montage.mp4?v=3";
   v.muted = true; const p = v.play(); if(p) p.catch(()=>{});
   if(matchMedia("(prefers-reduced-motion: reduce)").matches){ v.removeAttribute("autoplay"); v.pause(); }
   // light up the menu button of the video the montage is showing
   const btns=[...document.querySelectorAll(".mvmenu button")];
-  v.addEventListener("timeupdate", ()=>{ const k=Math.min(2, Math.floor(v.currentTime/5)); btns.forEach((b,i)=>b.classList.toggle("now", i===k)); });
+  v.addEventListener("timeupdate", ()=>{ const k=Math.min(MVS.length-1, Math.floor(v.currentTime/5)); btns.forEach((b,i)=>b.classList.toggle("now", i===k)); });
 
   // player
   const box=document.createElement("div"); box.className="mvp"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true"); box.setAttribute("aria-label","music video");
