@@ -13,7 +13,7 @@ const songSlug=t=>t.toLowerCase().replace(/!/g,'i').replace(/[^a-z0-9]+/g,'-').r
 const songPage=x=>{const m=x.title.match(/“([^”]+)”/); const f=m&&('songs/'+songSlug(m[1])+'.html'); return (f && fs.existsSync(f)) ? f.slice(0,-5) : null;};
 const items=news.map(x=>`
   <li class="item" tabindex="0" role="button">
-    <div class="thumb"><img src="${imgURL(x.img)}" alt="${esc(coverAlt(x))}" loading="lazy" width="300" height="300"></div>${x.video?`<span class="vbadge">video</span>`:''}
+    <div class="thumb"><img src="${imgURL(x.img)}" alt="${esc(coverAlt(x))}" loading="lazy" width="300" height="300"></div>${x.video?`<span class="vbadge">${T('music video','MV公開中')}</span>`:''}
     <div>
       <div class="meta"><time datetime="${x.date.replace(/\./g,'-')}">${x.date}</time><span class="tag ${x.type}">${x.type}</span></div>
       ${x.video?`<video class="nvid" controls playsinline preload="none" poster="${x.poster}" src="${x.video}"></video>`:''}<h2>${T(esc(x.title),esc(jaTitle(x)))}</h2>

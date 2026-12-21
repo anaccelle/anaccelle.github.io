@@ -308,6 +308,38 @@
   .mvp .mvtabs button[aria-current]:hover{color:#000}
   .mvp .mvsong{font-size:14px;letter-spacing:.1em;color:#cfcfcf;border-bottom:1px solid #555}
   .mvp .mvsong:hover{color:#fff;border-color:#fff}
+  /* ---- song cards (music face): tap a cover, swipe through, swipe down to close ---- */
+  .sc{position:fixed;inset:0;z-index:300;background:rgba(0,0,0,.84);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s ease}
+  body.scopen .sc{opacity:1;pointer-events:auto}
+  .sc-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain}
+  .sc-track::-webkit-scrollbar{display:none}
+  .sc-slide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:clamp(56px,8vh,86px) 18px clamp(64px,9vh,90px)}
+  .sc-card{width:min(400px,86vw);max-height:100%;overflow:auto;scrollbar-width:none;background:#0d0d0d;border:1px solid #262626;border-radius:20px;box-shadow:0 40px 100px -20px rgba(0,0,0,.95);
+           transform:scale(.93);opacity:.5;transition:transform .45s cubic-bezier(.2,.7,.1,1),opacity .45s}
+  .sc-card::-webkit-scrollbar{display:none}
+  .sc-slide.cur .sc-card{transform:none;opacity:1}
+  .sc-card>img{display:block;width:100%;aspect-ratio:1;max-height:44vh;object-fit:cover;background:#111}
+  .sc-b{padding:16px 18px 20px}
+  .sc-meta{display:flex;align-items:center;gap:10px;font-size:12px;letter-spacing:.14em;color:#8a8a8a;text-transform:uppercase}
+  .sc-meta .tag{font-size:10px;letter-spacing:.2em;border:1px solid #6a6a8a;color:#c8c8ef;padding:2px 7px;border-radius:2px}
+  .sc-b h3{font-weight:400;font-size:clamp(28px,7vw,36px);line-height:1.05;margin:8px 0 14px;text-transform:lowercase}
+  .sc-links{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .sc-links a{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 6px;border-radius:999px;border:1px solid #333;font-size:13px;letter-spacing:.04em;color:#e6e6e6;white-space:nowrap;transition:background .2s,border-color .2s}
+  .sc-links a:hover{background:#1a1a1a;border-color:#555}
+  .sc-links a.sp{background:#1DB954;border-color:#1DB954;color:#000}
+  .sc-links a.sp:hover{filter:brightness(1.08)}
+  .sc-more{display:flex;align-items:center;justify-content:center;gap:8px;margin-top:10px;padding:12px;border-radius:12px;background:#fff;color:#000;font-size:15px;letter-spacing:.06em}
+  .sc-more:hover{background:#e9e9e9}
+  .sc-mv{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:8px;padding:11px;border-radius:12px;border:1px solid #444;background:none;color:#fff;font:inherit;font-size:14px;letter-spacing:.08em;cursor:pointer}
+  .sc-mv:hover{background:#181818}
+  .sc-mv i{border-style:solid;border-width:5px 0 5px 8px;border-color:transparent transparent transparent #fff}
+  .sc-x{position:absolute;top:14px;right:16px;z-index:3;width:46px;height:46px;border:0;background:none;color:#fff;font-size:30px;line-height:1;cursor:pointer;opacity:.8}
+  .sc-arr{position:absolute;top:50%;z-index:3;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer}
+  .sc-arr.l{left:max(16px,calc(50% - 300px))}.sc-arr.r{right:max(16px,calc(50% - 300px))}
+  .sc-foot{position:absolute;left:0;right:0;bottom:max(12px,env(safe-area-inset-bottom));z-index:3;text-align:center;color:#9a9a9a;font-size:12px;letter-spacing:.22em;pointer-events:none}
+  .sc-foot b{color:#fff;font-weight:400}
+  .sc-foot small{display:block;margin-top:4px;font-size:11px;letter-spacing:.16em;color:#6d6d6d}
+  @media(hover:none),(max-width:640px){.sc-arr{display:none}}
   .mvp{touch-action:none}
   .mvp video{will-change:transform}
   .mvp .mvhint{font-size:11px;letter-spacing:.18em;color:#777;text-transform:lowercase}
@@ -572,18 +604,19 @@ const SP = "https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U";
 const IMG = h => "https://i.scdn.co/image/ab67616d00001e02" + h;
 const AL  = id => "https://open.spotify.com/album/" + id;
 // [曲名, 配信日, SpotifyアルバムID, ジャケット画像ID]  新曲は先頭に1行追加
+// [title, date, spotify album id, spotify cover id, apple music album id]
 const releases = [
-  ["m!nd",       "2026.10.20", "7uCJtEO5ybdSsC7t40Bc6D", "dbca564fb3140b3b5f978f83"],
-  ["honeycrisp", "2026.09.19", "5eAoaF3EkU1EeBT58pkmAV", "5dc6dd09712383fc979d5865"],
-  ["lately",     "2026.08.08", "1J7PU7oMeteNnibPbd323m", "1d39ced565f7be5af6b289d1"],
-  ["alr",        "2026.06.30", "0UjAzpRTtrZFAUHawygUpk", "ba2780420b4dda636f7ece1e"],
-  ["for you",    "2026.05.23", "0f4kUjmtLBcL3mbEmJrPQg", "69b98521c327e5109f004104"],
-  ["my side",    "2026.03.21", "4jKcTMyPFAgvhgbexy2RR9", "c67ef1c6b9be08bf5079ef88"],
-  ["stay",       "2026.01.23", "3YRRlcMiPBgzgPePpOeACA", "3f94d5eb5e59c8b80c98e016"],
-  ["haven",      "2025.12.26", "4xKsXRouIsI7R8QZHlC1eV", "bc01de0b3a5a5893d8a08997"],
-  ["drunk",      "2025.11.01", "3slt9EmR29ParauF4wmDaN", "471857d0c0028529bcf88276"],
-  ["seasons",    "2025.09.09", "4ZJj3pjwUxQaeUngHk6EnE", "7a5c930e59f0545e68ccdc00"],
-  ["4am",        "2025.07.11", "1cdPYzdXGqh9wV4Wq9YoCF", "65b1b8b9fd2651e1f24b6001"],
+  ["m!nd",       "2026.10.20", "7uCJtEO5ybdSsC7t40Bc6D", "dbca564fb3140b3b5f978f83", "6821790051"],
+  ["honeycrisp", "2026.09.19", "5eAoaF3EkU1EeBT58pkmAV", "5dc6dd09712383fc979d5865", "6809726653"],
+  ["lately",     "2026.08.08", "1J7PU7oMeteNnibPbd323m", "1d39ced565f7be5af6b289d1", "6798528744"],
+  ["alr",        "2026.06.30", "0UjAzpRTtrZFAUHawygUpk", "ba2780420b4dda636f7ece1e", "6782257754"],
+  ["for you",    "2026.05.23", "0f4kUjmtLBcL3mbEmJrPQg", "69b98521c327e5109f004104", "6767823405"],
+  ["my side",    "2026.03.21", "4jKcTMyPFAgvhgbexy2RR9", "c67ef1c6b9be08bf5079ef88", "1884039946"],
+  ["stay",       "2026.01.23", "3YRRlcMiPBgzgPePpOeACA", "3f94d5eb5e59c8b80c98e016", "1872303569"],
+  ["haven",      "2025.12.26", "4xKsXRouIsI7R8QZHlC1eV", "bc01de0b3a5a5893d8a08997", "1863031107"],
+  ["drunk",      "2025.11.01", "3slt9EmR29ParauF4wmDaN", "471857d0c0028529bcf88276", "1850762819"],
+  ["seasons",    "2025.09.09", "4ZJj3pjwUxQaeUngHk6EnE", "7a5c930e59f0545e68ccdc00", "1836735088"],
+  ["4am",        "2025.07.11", "1cdPYzdXGqh9wV4Wq9YoCF", "65b1b8b9fd2651e1f24b6001", "1826467043"],
 ];
 document.getElementById("yr").textContent = new Date().getFullYear();
 // トップの最新ニュース（いちばん新しい曲を自動表示）
@@ -685,7 +718,7 @@ document.addEventListener("click", e=>{
 /* wheel / trackpad（縦スクロール→縦、横スクロール→横） */
 let lock = false, accX = 0, accY = 0;
 addEventListener("wheel", e=>{
-  if(document.body.classList.contains("mvopen")) return;
+  if(document.body.classList.contains("mvopen") || document.body.classList.contains("scopen")) return;
   e.preventDefault();
   if(lock) return;
   accX += e.deltaX; accY += e.deltaY;
@@ -731,7 +764,7 @@ stage.addEventListener("click", e=>{ if(moved){ e.preventDefault(); e.stopPropag
 
 /* keyboard（↑↓は縦、←→は横） */
 addEventListener("keydown", e=>{
-  if(document.body.classList.contains("mvopen")) return;
+  if(document.body.classList.contains("mvopen") || document.body.classList.contains("scopen")) return;
   if(e.target.closest && e.target.closest("input, textarea, select")) return;
   if(["ArrowDown","PageDown"," "].includes(e.key)){ e.preventDefault(); step(1); }
   if(["ArrowUp","PageUp"].includes(e.key)){ e.preventDefault(); step(-1); }
@@ -966,7 +999,7 @@ let touched = false, lastTouch = 0, autoAxis = "y";
 function autoTick(){
   if(reduce || dragging || anim || document.hidden) return;
   if(document.getElementById("intro")) return;
-  if(document.body.classList.contains("open") || document.body.classList.contains("mvopen")) return;
+  if(document.body.classList.contains("open") || document.body.classList.contains("mvopen") || document.body.classList.contains("scopen")) return;
   if(Date.now() - lastTouch < PAUSE_MS) return;
   const a = document.activeElement;
   if(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName)) return;
@@ -1060,6 +1093,56 @@ const MVS = [
     axis=null;
   };
   box.addEventListener("pointerup", end); box.addEventListener("pointercancel", end);
+})();
+
+/* ---------- music face: each cover opens a card; swipe through all releases ---------- */
+(()=>{
+  const SP = id=>"https://open.spotify.com/album/"+id, AM = id=>"https://music.apple.com/us/album/"+id;
+  const YTM = t=>"https://music.youtube.com/search?q="+encodeURIComponent("anaccelle "+t);
+  const BIG = id=>"https://i.scdn.co/image/ab67616d0000b273"+id;
+  const slugOf = t=>t.toLowerCase().replace(/!/g,"i").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const MVI = Object.fromEntries((typeof MVS!=="undefined"?MVS:[]).map((m,i)=>[m.page.replace("songs/",""), i]));
+  const fmt = d=>{ const [y,m,dd]=d.split(".").map(Number); return `${y}年${m}月${dd}日`; };
+  const box=document.createElement("div"); box.className="sc"; box.setAttribute("role","dialog"); box.setAttribute("aria-modal","true"); box.setAttribute("aria-label","releases");
+  box.innerHTML=`<button class="sc-x" type="button" aria-label="close">×</button>
+    <button class="sc-arr l" type="button" aria-label="previous">←</button><button class="sc-arr r" type="button" aria-label="next">→</button>
+    <div class="sc-track">${releases.map(([t,d,sp,img,ap],i)=>{ const sl=slugOf(t), last=i===releases.length-1;
+      return `<div class="sc-slide"><article class="sc-card"><img src="${BIG(img)}" alt="anaccelle - ${t} cover" loading="lazy">
+        <div class="sc-b"><p class="sc-meta"><span>${last?"デビューシングル":"シングル"} · ${fmt(d)}</span>${i===0?'<span class="tag">new</span>':''}</p>
+        <h3>${t}</h3>
+        <div class="sc-links"><a class="sp" href="${SP(sp)}" target="_blank" rel="noopener">spotify</a><a href="${ap?AM(ap):"https://music.apple.com/artist/1825533931"}" target="_blank" rel="noopener">apple music</a><a href="${YTM(t)}" target="_blank" rel="noopener">youtube</a></div>
+        ${MVI[sl]!==undefined?`<button class="sc-mv" type="button" data-mv="${MVI[sl]}"><i></i>ミュージックビデオを見る</button>`:""}
+        <a class="sc-more" href="songs/${sl}">「${t}」について詳しく →</a></div></article></div>`; }).join("")}</div>
+    <div class="sc-foot"><b class="sc-n">1</b> / ${releases.length}<small>左右スワイプで次へ ・ 下にスワイプで戻る</small></div>`;
+  document.body.appendChild(box);
+  const track=box.querySelector(".sc-track"), slides=[...track.children];
+  let idx=0, open=false;
+  const W=()=>track.clientWidth;
+  const mark=()=>{ idx=Math.round(track.scrollLeft/W()); slides.forEach((s,i)=>s.classList.toggle("cur",i===idx)); box.querySelector(".sc-n").textContent=idx+1; };
+  track.addEventListener("scroll",()=>requestAnimationFrame(mark),{passive:true});
+  const go=i=>track.scrollTo({left:Math.max(0,Math.min(slides.length-1,i))*W(),behavior:"smooth"});
+  function show(i){ open=true; document.body.classList.add("scopen"); track.style.scrollBehavior="auto"; track.scrollLeft=i*W(); track.style.scrollBehavior=""; mark(); }
+  function hide(){ if(!open) return; open=false; document.body.classList.remove("scopen"); track.style.transform=""; box.style.opacity=""; lastTouch=Date.now(); }
+  // tapping a cover on the face opens its card instead of leaving the page
+  listEl.querySelectorAll("li a").forEach((a,i)=>a.addEventListener("click",e=>{ e.preventDefault(); show(i); }));
+  box.querySelector(".sc-x").onclick=hide;
+  box.querySelector(".sc-arr.l").onclick=()=>go(idx-1);
+  box.querySelector(".sc-arr.r").onclick=()=>go(idx+1);
+  track.addEventListener("click",e=>{ const mv=e.target.closest(".sc-mv"); if(mv){ hide(); document.querySelectorAll(".mvmenu button")[+mv.dataset.mv]?.click(); return; }
+    if(!e.target.closest(".sc-card")) hide(); });
+  addEventListener("keydown",e=>{ if(!open) return; if(e.key==="Escape") hide(); else if(e.key==="ArrowRight") go(idx+1); else if(e.key==="ArrowLeft") go(idx-1); });
+  // swipe down to close; sideways swipes are native scrolling
+  let sy=0,sx=0,dy=0,t0=0,drag=false,lock=null;
+  track.addEventListener("pointerdown",e=>{ if(e.pointerType==="mouse"&&e.button!==0) return; if(e.target.closest("a,button")) return; sy=e.clientY; sx=e.clientX; dy=0; t0=performance.now(); drag=true; lock=null; });
+  track.addEventListener("pointermove",e=>{ if(!drag) return; const mx=e.clientX-sx, my=e.clientY-sy;
+    if(lock===null&&(Math.abs(mx)>8||Math.abs(my)>8)){ const c=e.target.closest(".sc-card"); lock=(my>0&&Math.abs(my)>Math.abs(mx)*1.2&&!(c&&c.scrollTop>0))?"y":"x"; }
+    if(lock==="y"){ dy=Math.max(0,my); track.style.transition="none"; track.style.transform=`translateY(${dy}px) scale(${1-Math.min(dy,400)/2400})`; box.style.opacity=String(1-Math.min(dy,500)/700); } });
+  const end=()=>{ if(!drag) return; drag=false;
+    if(lock==="y"){ const v=dy/Math.max(1,performance.now()-t0); track.style.transition="transform .35s cubic-bezier(.2,.7,.1,1)";
+      if(dy>110||v>.6){ track.style.transform=`translateY(${innerHeight*.6}px)`; setTimeout(()=>{ track.style.transition=""; hide(); },220); }
+      else{ track.style.transform=""; box.style.opacity=""; } } lock=null; };
+  track.addEventListener("pointerup",end); track.addEventListener("pointercancel",end);
+  addEventListener("resize",()=>{ if(open) track.scrollLeft=idx*W(); });
 })();
 </script>
 </body>

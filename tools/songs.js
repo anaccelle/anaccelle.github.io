@@ -63,7 +63,7 @@ const VIDEOS = {
   'my-side': { file: '../images/my-side-mv.mp4?v=2', poster: '../images/my-side-mv.jpg?v=2', w: 1280, h: 630, label: 'official visual',
     title: 'anaccelle – my side (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT24S' }
 };
-const items = releases.map(([t, d, id, img], i) => ({ t, d, id, img, i }));
+const items = releases.map(([t, d, id, img, ap], i) => ({ t, d, id, img, ap, i }));
 function render(o) {
   const { t, d, id, img } = o, i = o.i;
   const name = display(t), sl = slug(t), url = `https://anaccelle.com/songs/${sl}`;
@@ -196,7 +196,7 @@ function render(o) {
         <p class="txt">${T(o.en || songTxtEn(name, d, i), o.jaTxt || songTxtJa(name, d, i))}</p>
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
-          ${(o.links || [['apple music', APPLE_ARTIST], ['youtube', YT]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}
+          ${(o.links || [['apple music', o.ap ? 'https://music.apple.com/us/album/' + o.ap : APPLE_ARTIST], ['youtube', 'https://music.youtube.com/search?q=' + encodeURIComponent('anaccelle ' + o.t)]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}
         </div>
       </div>
     </div>
