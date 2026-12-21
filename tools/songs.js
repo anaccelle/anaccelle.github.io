@@ -222,7 +222,7 @@ features.forEach(render);
 
 // sitemap
 const today = new Date().toISOString().slice(0, 10);
-const base = [['', '1.0'], ['about', '0.8'], ['news', '0.8'], ['visuals', '0.7'], ['videos', '0.8']];
+const base = [['', '1.0'], ['about', '0.8'], ['news', '0.8'], ['visuals', '0.7'], ['videos', '0.8'], ['press', '0.6']];
 const all = base.map(([p, pr]) => ['/' + p, pr]).concat(pages.map(p => ['/songs/' + p, '0.6']));
 const alt = path => { const enU = SITE + path, jaU = SITE + (path === '/' ? '/ja/' : '/ja' + path);
   return `<xhtml:link rel="alternate" hreflang="en" href="${enU}"/><xhtml:link rel="alternate" hreflang="ja" href="${jaU}"/><xhtml:link rel="alternate" hreflang="x-default" href="${enU}"/>`; };

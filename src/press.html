@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="robots" content="noindex" data-src-only>
+<script>try{if(/\.html$/.test(location.pathname))history.replaceState(null,"",location.pathname.slice(0,-5)+location.search+location.hash)}catch(e){}</script>
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>{%en%}Press Kit | anaccelle{%ja%}プレスキット | anaccelle（アナシーシェル）{%/%}</title>
+<meta name="description" content="{%en%}Press kit for anaccelle: short and long bios in English and Japanese, fact sheet, official photos and contact.{%ja%}anaccelle（アナシーシェル）のプレスキット。日英のプロフィール文、基本情報、公式写真、お問い合わせ先。{%/%}">
+<meta property="og:site_name" content="{%en%}anaccelle{%ja%}anaccelle 公式サイト{%/%}">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:locale:alternate" content="en_US">
+<meta property="og:title" content="{%en%}Press Kit | anaccelle{%ja%}プレスキット | anaccelle（アナシーシェル）{%/%}">
+<meta property="og:description" content="{%en%}Press kit for anaccelle: short and long bios in English and Japanese, fact sheet, official photos and contact.{%ja%}anaccelle（アナシーシェル）のプレスキット。日英のプロフィール文、基本情報、公式写真、お問い合わせ先。{%/%}">
+<meta property="og:url" content="https://anaccelle.com/press">
+<meta property="og:image" content="https://anaccelle.com/images/ogp.jpg?v=1">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="anaccelle">
+<meta name="twitter:image" content="https://anaccelle.com/images/ogp.jpg?v=1">
+<link rel="canonical" href="https://anaccelle.com/press">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@300;400;500&family=Noto+Sans+JP:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root{--fg:#ececec;--muted:#8a8a8a;--line:#232323;--font:"Barlow Condensed","Noto Sans JP",system-ui,-apple-system,sans-serif}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#000;color:var(--fg);font-family:var(--font);-webkit-font-smoothing:antialiased;line-height:1.5}
+  a{color:inherit;text-decoration:none}
+  .bg{position:fixed;inset:0;z-index:-1;background:radial-gradient(ellipse 80% 75% at 50% 50%,rgba(0,0,0,.35) 0%,rgba(0,0,0,.7) 70%,rgba(0,0,0,.88) 100%),#000 url(images/bg.jpg?v=1) 50% 62%/cover no-repeat}
+
+  header{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:center;padding:22px 30px;text-transform:lowercase;background:linear-gradient(180deg,rgba(0,0,0,.7),rgba(0,0,0,0))}
+  .mark{font-size:20px;font-weight:500}
+  .back{font-size:15px;letter-spacing:.12em;color:var(--muted);transition:color .2s}
+  .back:hover{color:var(--fg)}
+
+  main{max-width:980px;margin:0 auto;padding:110px 24px 80px}
+  .panel{background:#000;box-shadow:0 40px 90px -20px rgba(0,0,0,.75);padding:clamp(28px,5vw,64px)}
+  h1{font-weight:400;font-size:clamp(54px,8vw,104px);line-height:.9;text-transform:lowercase}
+  .sub{margin-top:10px;color:var(--muted);font-size:14px;letter-spacing:.2em;text-transform:uppercase}
+
+  /* ---- news as cards ---- */
+  .list{list-style:none;margin-top:clamp(28px,4vw,48px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,2vw,24px)}
+  .item{position:relative;display:flex;flex-direction:column;background:#0b0b0b;border:1px solid #1c1c1c;border-radius:14px;overflow:hidden;cursor:pointer;
+        transition:transform .45s cubic-bezier(.2,.7,.1,1),border-color .3s,box-shadow .45s;outline:none}
+  .item:hover,.item:focus-visible{transform:translateY(-4px);border-color:#333;box-shadow:0 22px 50px -18px rgba(0,0,0,.9)}
+  .item:active{transform:scale(.98)}
+  .thumb{display:block;aspect-ratio:1;overflow:hidden;background:#111}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+  .item:hover .thumb img{transform:scale(1.05)}
+  .item>div:last-child{padding:14px 16px 18px;display:flex;flex-direction:column;flex:1}
+  .meta{display:flex;align-items:center;gap:10px;font-size:13px;letter-spacing:.1em;color:var(--muted)}
+  .tag{font-size:10px;letter-spacing:.2em;text-transform:uppercase;border:1px solid #444;padding:2px 7px;border-radius:2px;color:#cfcfcf}
+  .tag.press{border-color:#8a7a5a;color:#e2cf9f}
+  .tag.debut{border-color:#6a6a8a;color:#c8c8ef}
+  .item h2{font-weight:400;font-size:clamp(18px,1.6vw,22px);line-height:1.25;margin:8px 0 0}
+  .item .en,.item .ja,.item .acts,.item .nvid{display:none}
+  .item .vbadge{position:absolute;top:10px;right:10px;display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:11px;letter-spacing:.16em;text-transform:lowercase;color:#fff}
+  .item .vbadge::before{content:"";border-style:solid;border-width:4px 0 4px 7px;border-color:transparent transparent transparent #fff}
+  .nv-card video{display:block;width:100%;aspect-ratio:16/9;background:#000}   /* full text and links appear when the card is opened */
+  .en{font-weight:300;font-size:15px;color:#d6d6d6;line-height:1.6}
+  .ja{font-family:"Noto Sans JP",system-ui,sans-serif;font-weight:300;font-size:14px;color:#bdbdbd;line-height:1.8}
+  .acts{display:flex;flex-wrap:wrap;gap:6px 22px;font-size:15px;letter-spacing:.06em;text-transform:lowercase}
+  .acts a{position:relative;padding-bottom:2px;color:#d8d8d8}
+  .acts a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--fg);transform:scaleX(0);transition:transform .4s}
+  .acts a:hover::after{transform:scaleX(1)}
+  .tapnote{margin-top:14px;color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:lowercase}
+
+  /* ---- card viewer: swipe left/right, swipe down to close ---- */
+  .nv{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);opacity:0;pointer-events:none;transition:opacity .35s ease}
+  .nv.on{opacity:1;pointer-events:auto}
+  .nv-track{position:absolute;inset:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;touch-action:pan-x;overscroll-behavior:contain}
+  .nv-track::-webkit-scrollbar{display:none}
+  .nv-slide{flex:0 0 100%;height:100%;scroll-snap-align:center;display:grid;place-items:center;padding:clamp(60px,8vh,90px) 18px}
+  .nv-card{width:min(440px,88vw);max-height:100%;overflow:auto;background:#0d0d0d;border:1px solid #262626;border-radius:20px;box-shadow:0 40px 100px -20px rgba(0,0,0,.95);
+           transform:scale(.94);opacity:.55;transition:transform .45s cubic-bezier(.2,.7,.1,1),opacity .45s;scrollbar-width:none}
+  .nv-card::-webkit-scrollbar{display:none}
+  .nv-slide.cur .nv-card{transform:none;opacity:1}
+  .nv-card img{display:block;width:100%;aspect-ratio:1;max-height:48vh;object-fit:cover;background:#111}
+  .nv-body{padding:18px 20px 22px}
+  .nv-body h2{font-weight:400;font-size:clamp(22px,5.4vw,28px);line-height:1.2;margin:10px 0 10px}
+  .nv-body .en,.nv-body .ja{display:block;margin-bottom:12px}
+  .nv-body .acts{margin-top:6px}
+  .nv-x{position:absolute;top:16px;right:18px;z-index:3;width:44px;height:44px;border:0;background:none;color:#fff;font-size:28px;line-height:1;cursor:pointer;opacity:.75}
+  .nv-x:hover{opacity:1}
+  .nv-arr{position:absolute;top:50%;z-index:3;width:48px;height:48px;margin-top:-24px;border-radius:50%;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.35);color:#fff;font-size:20px;cursor:pointer;transition:background .2s,opacity .2s}
+  .nv-arr:hover{background:rgba(255,255,255,.12)}
+  .nv-arr.l{left:max(16px,calc(50% - 320px))}.nv-arr.r{right:max(16px,calc(50% - 320px))}
+  .nv-arr[disabled]{opacity:.2;cursor:default}
+  .nv-foot{position:absolute;left:0;right:0;bottom:max(14px,env(safe-area-inset-bottom));z-index:3;text-align:center;color:#9a9a9a;font-size:12px;letter-spacing:.22em;pointer-events:none}
+  .nv-foot b{color:#fff;font-weight:400}
+  .nv-foot small{display:block;margin-top:4px;font-size:11px;letter-spacing:.18em;color:#6d6d6d}
+  @media(hover:none),(max-width:640px){.nv-arr{display:none}}
+  footer{text-align:center;color:#5f5f5f;font-size:13px;margin-top:40px;letter-spacing:.06em}
+  @media(max-width:900px){.list{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){
+    header{padding:18px 20px}
+    main{padding:80px 12px 60px}
+    .panel{padding:26px 18px}
+    .list{grid-template-columns:repeat(2,1fr);gap:10px}
+    .item{border-radius:12px}
+    .item>div:last-child{padding:10px 11px 13px}
+    .meta{font-size:11px;gap:6px}
+    .tag{font-size:9px;padding:1px 5px;letter-spacing:.14em}
+    .item h2{font-size:16px}
+  }
+  /* follow buttons */
+  .fbtn{display:inline-flex;align-items:center;gap:9px;padding:9px 16px 9px 12px;border-radius:999px;font-size:clamp(14px,1.15vw,16px);letter-spacing:.05em;text-transform:lowercase;color:#fff;transition:transform .25s,filter .25s;white-space:nowrap}
+  .fbtn svg{width:18px;height:18px;flex:none}
+  .fbtn:hover{transform:translateY(-2px);filter:brightness(1.1)}
+  .fbtn.sp{background:#1DB954;color:#000}
+  .fbtn.ig{background:linear-gradient(45deg,#f9a03a,#e1306c 50%,#8a3ab9)}
+  .follow{display:flex;justify-content:center;flex-wrap:wrap;gap:12px;margin-top:40px}
+  .credit{display:block;margin-top:6px;font-size:11px;letter-spacing:.04em;color:#8a8a8a;text-transform:none}.credit a{color:inherit;border-bottom:1px solid #555;transition:color .2s}.credit a:hover{color:#bbb}
+  /* language switch in the header */
+  header .mark{margin-right:auto}
+  header .langsw{margin-right:26px}
+  @media(max-width:760px){header .langsw{margin-right:16px}}
+  /* ---- press kit ---- */
+  .pk section{margin-top:clamp(34px,5vw,56px)}
+  .pk h2{font-weight:400;font-size:13px;letter-spacing:.24em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+  .bio{position:relative;background:#0b0b0b;border:1px solid #1c1c1c;border-radius:12px;padding:16px 18px 14px;margin-bottom:12px}
+  .bio h3{font-weight:400;font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:#bdbdbd;margin-bottom:8px}
+  .bio p{font-weight:300;font-size:15px;line-height:1.7;color:#e3e3e3;margin-bottom:8px}
+  .bio[lang="ja"] p{font-family:"Noto Sans JP",system-ui,sans-serif;font-size:14px;line-height:1.9}
+  .copy{position:absolute;top:12px;right:12px;padding:5px 12px;border-radius:999px;border:1px solid #333;background:none;color:#cfcfcf;font:inherit;font-size:12px;letter-spacing:.1em;cursor:pointer}
+  .copy:hover{border-color:#777;color:#fff}
+  .facts{display:grid;grid-template-columns:max-content 1fr;gap:8px 22px;font-size:15px}
+  .facts dt{color:var(--muted);letter-spacing:.06em}
+  .facts dd{color:#e6e6e6}
+  .photos{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+  @media(max-width:760px){.photos{grid-template-columns:repeat(2,1fr)}}
+  .photos a{display:block;position:relative;border-radius:10px;overflow:hidden;background:#111}
+  .photos img{display:block;width:100%;aspect-ratio:4/5;object-fit:cover;transition:transform .5s}
+  .photos a:hover img{transform:scale(1.04)}
+  .photos span{position:absolute;left:8px;bottom:8px;padding:3px 9px;border-radius:999px;background:rgba(0,0,0,.65);font-size:11px;letter-spacing:.1em}
+  .note{margin-top:10px;font-size:13px;color:var(--muted)}
+  .cta{display:inline-block;padding:12px 22px;border-radius:999px;background:#fff;color:#000;font-size:15px;letter-spacing:.06em}
+  .lk{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+  .lk a{padding:8px 14px;border-radius:999px;border:1px solid #333;font-size:13px;color:#ddd}
+  .lk a:hover{border-color:#777;color:#fff}
+  @media(max-width:640px){.facts{grid-template-columns:1fr;gap:2px}.facts dd{margin-bottom:8px}}
+  footer{text-align:center;margin-top:46px;color:var(--muted);font-size:12px;letter-spacing:.2em;text-transform:uppercase}
+</style>
+<!-- Google Analytics 4 -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TBYZGP9JXG"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-TBYZGP9JXG");</script>
+</head>
+<body>
+<div class="bg"></div>
+<header>
+  <a class="mark" href="./">anaccelle</a>
+  {%langsw%}
+  <a class="back" href="./">{%en%}← back{%ja%}← ホーム{%/%}</a>
+</header>
+
+<main>
+  <div class="panel pk">
+    <h1>press kit</h1>
+    <p class="sub">{%en%}for media, events and partners{%ja%}メディア・イベント関係者の方へ{%/%}</p>
+
+    <section>
+      <h2>{%en%}bio{%ja%}プロフィール文{%/%}</h2>
+      {%en%}<div class="bio" lang="en"><h3>English · short (about 50 words)</h3><p>anaccelle (pronounced “ana sea shell”) is a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. She writes and sings in English and Japanese, somewhere between hip hop, R&amp;B and indie pop. Since debuting with “4AM” in July 2025, she has released eleven singles.</p><button class="copy" type="button">copy</button></div><div class="bio" lang="en"><h3>English · long (about 150 words)</h3><p>anaccelle (pronounced “ana sea shell”) is a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. Her artist name is a word she made from her first and middle names, Ana and Michelle. She speaks English, Japanese and Korean, and writes and sings in English and Japanese, somewhere between hip hop, R&amp;B and indie pop.</p><p>She writes her own lyrics and toplines. The beats come from different producers depending on the song, and each track is mixed at a different studio with a different engineer.</p><p>She debuted on July 11, 2025 with “4AM” and has released a new single every month or two since, eleven in all, most recently “m!nd” (October 2026). As of December 2026, her music has passed 1.47 million streams on Spotify.</p><p>Before her debut, under her real name Ana Sato, she was chosen as one of two U.S. representatives at the Nizi Project audition in Hollywood and reached the final 26 of about 10,000 applicants.</p><button class="copy" type="button">copy</button></div><div class="bio" lang="ja"><h3>日本語・短い紹介文（約140字）</h3><p>anaccelle（アナシーシェル）は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。英語と日本語で、ヒップホップ/R&amp;Bとインディーポップのあいだにある曲を歌う。2025年7月に「4AM」でデビューし、これまでに11曲のシングルをリリースしている。</p><button class="copy" type="button">copy</button></div><div class="bio" lang="ja"><h3>日本語・長い紹介文（約450字）</h3><p>anaccelle（アナシーシェル）は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。アーティスト名は、本名の Ana と Michelle を組み合わせた造語。英語・日本語・韓国語を話し、英語と日本語で歌詞を書いて歌う。サウンドはヒップホップ/R&amp;Bとインディーポップのあいだにある。</p><p>作詞とトップライン（メロディ）は本人が手がけ、ビートは曲ごとに異なるプロデューサーと制作。ミックスも曲によってスタジオやエンジニアを変えている。</p><p>2025年7月11日に「4AM」でデビューし、その後ほぼ1〜2か月おきに新曲を発表。最新作「m!nd」（2026年10月）まで計11曲のシングルをリリースしている。Spotifyでの総再生回数は、2026年12月時点で147万回を突破。</p><p>デビュー前には、本名の佐藤愛夏（Ana Sato）として、ハリウッドで開催された Nizi Project のオーディションでアメリカ代表2名の1人に選ばれ、約1万人の応募者の中から最終26名に残った。</p><button class="copy" type="button">copy</button></div>{%ja%}<div class="bio" lang="ja"><h3>日本語・短い紹介文（約120字）</h3><p>anaccelle（アナシーシェル）は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。英語と日本語で、ヒップホップ/R&amp;Bとインディーポップのあいだにある曲を歌う。2025年7月に「4AM」でデビューし、これまでに11曲のシングルをリリースしている。</p><button class="copy" type="button">copy</button></div><div class="bio" lang="ja"><h3>日本語・長い紹介文（約400字）</h3><p>anaccelle（アナシーシェル）は、ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。アーティスト名は、本名の Ana と Michelle を組み合わせた造語。英語・日本語・韓国語を話し、英語と日本語で歌詞を書いて歌う。サウンドはヒップホップ/R&amp;Bとインディーポップのあいだにある。</p><p>作詞とトップライン（メロディ）は本人が手がけ、ビートは曲ごとに異なるプロデューサーと制作。ミックスも曲によってスタジオやエンジニアを変えている。</p><p>2025年7月11日に「4AM」でデビューし、その後ほぼ1〜2か月おきに新曲を発表。最新作「m!nd」（2026年10月）まで計11曲のシングルをリリースしている。Spotifyでの総再生回数は、2026年12月時点で147万回を突破。</p><p>デビュー前には、本名の佐藤愛夏（Ana Sato）として、ハリウッドで開催された Nizi Project のオーディションでアメリカ代表2名の1人に選ばれ、約1万人の応募者の中から最終26名に残った。</p><button class="copy" type="button">copy</button></div><div class="bio" lang="en"><h3>English · short (50 words)</h3><p>anaccelle (pronounced “ana sea shell”) is a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. She writes and sings in English and Japanese, somewhere between hip hop, R&amp;B and indie pop. Since debuting with “4AM” in July 2025, she has released eleven singles.</p><button class="copy" type="button">copy</button></div><div class="bio" lang="en"><h3>English · long (150 words)</h3><p>anaccelle (pronounced “ana sea shell”) is a Japanese American singer-songwriter born in New Jersey and raised in Atlanta. Her artist name is a word she made from her first and middle names, Ana and Michelle. She speaks English, Japanese and Korean, and writes and sings in English and Japanese, somewhere between hip hop, R&amp;B and indie pop.</p><p>She writes her own lyrics and toplines. The beats come from different producers depending on the song, and each track is mixed at a different studio with a different engineer.</p><p>She debuted on July 11, 2025 with “4AM” and has released a new single every month or two since, eleven in all, most recently “m!nd” (October 2026). As of December 2026, her music has passed 1.47 million streams on Spotify.</p><p>Before her debut, under her real name Ana Sato, she was chosen as one of two U.S. representatives at the Nizi Project audition in Hollywood and reached the final 26 of about 10,000 applicants.</p><button class="copy" type="button">copy</button></div>{%/%}
+    </section>
+
+    <section>
+      <h2>{%en%}fact sheet{%ja%}基本情報{%/%}</h2>
+      {%en%}<dl class="facts"><dt>Artist name</dt><dd>anaccelle (“ana sea shell”)</dd><dt>Real name</dt><dd>Ana Sato</dd><dt>Born / raised</dt><dd>New Jersey / Atlanta, Georgia</dd><dt>Languages</dt><dd>English, Japanese, Korean</dd><dt>Genre</dt><dd>Hip hop, R&amp;B, indie pop</dd><dt>Songwriting</dt><dd>Lyrics and toplines by anaccelle; beats by various producers</dd><dt>Debut</dt><dd>“4AM”, July 11, 2025</dd><dt>Releases</dt><dd>11 singles (latest: “m!nd”, October 20, 2026)</dd><dt>Featured on</dt><dd>Stellartree feat. anaccelle, “Red Umbrella” (September 16, 2026)</dd><dt>Spotify</dt><dd>1.47M+ streams (December 2026)</dd></dl>{%ja%}<dl class="facts"><dt>アーティスト名</dt><dd>anaccelle（アナシーシェル）</dd><dt>本名</dt><dd>佐藤愛夏（Ana Sato）</dd><dt>出身</dt><dd>ニュージャージー州生まれ、ジョージア州アトランタ育ち</dd><dt>言語</dt><dd>英語・日本語・韓国語</dd><dt>ジャンル</dt><dd>ヒップホップ / R&amp;B / インディーポップ</dd><dt>制作</dt><dd>作詞・トップライン：本人／ビート：曲ごとに異なるプロデューサー</dd><dt>デビュー</dt><dd>「4AM」2025年7月11日</dd><dt>リリース</dt><dd>シングル11曲（最新作「m!nd」2026年10月20日）</dd><dt>参加作品</dt><dd>Stellartree feat. anaccelle「Red Umbrella」（2026年9月16日）</dd><dt>Spotify</dt><dd>総再生回数147万回以上（2026年12月時点）</dd></dl>{%/%}
+    </section>
+
+    <section>
+      <h2>{%en%}official photos{%ja%}公式写真{%/%}</h2>
+      <div class="photos"><a href="images/about.jpg" download="anaccelle-about.jpg"><img src="images/about-sm.jpg" alt="anaccelle official photo (beige)" loading="lazy"><span>beige ↓</span></a><a href="images/visuals.jpg" download="anaccelle-visuals.jpg"><img src="images/visuals-sm.jpg" alt="anaccelle official photo (studio)" loading="lazy"><span>studio ↓</span></a><a href="images/top.jpg" download="anaccelle-top.jpg"><img src="images/top-sm.jpg" alt="anaccelle official photo (night)" loading="lazy"><span>night ↓</span></a><a href="images/contact.jpg" download="anaccelle-contact.jpg"><img src="images/contact-sm.jpg" alt="anaccelle official photo (b&amp;w)" loading="lazy"><span>b&amp;w ↓</span></a><a href="images/music.jpg" download="anaccelle-music.jpg"><img src="images/music-sm.jpg" alt="anaccelle official photo (road)" loading="lazy"><span>road ↓</span></a></div>
+      <p class="note">{%en%}Tap a photo to download. For high-resolution files and photo credits, please get in touch.{%ja%}写真をタップするとダウンロードできます。高解像度のデータや撮影クレジットは、お問い合わせください。{%/%}</p>
+    </section>
+
+    <section>
+      <h2>{%en%}contact{%ja%}お問い合わせ{%/%}</h2>
+      <a class="cta" href="./#contact">{%en%}send a message →{%ja%}お問い合わせフォームへ →{%/%}</a>
+      <div class="lk"><a href="https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U" target="_blank" rel="noopener">spotify</a><a href="https://music.apple.com/artist/1825533931" target="_blank" rel="noopener">apple music</a><a href="https://www.youtube.com/@anaccelle" target="_blank" rel="noopener">youtube</a><a href="https://www.instagram.com/anaccelle/" target="_blank" rel="noopener">instagram</a><a href="https://www.tiktok.com/@anaccelle" target="_blank" rel="noopener">tiktok</a></div>
+    </section>
+  </div>
+  <div class="follow"><a class="fbtn sp" href="https://open.spotify.com/artist/3wBMm9BsmztlM4bzcWuP7U" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 0a12 12 0 1 0 0 24 12 12 0 0 0 0-24zm5.5 17.3a.75.75 0 0 1-1 .25c-2.85-1.74-6.43-2.13-10.65-1.17a.75.75 0 1 1-.33-1.46c4.62-1.05 8.58-.6 11.74 1.33.36.22.47.69.25 1.05zm1.47-3.27a.94.94 0 0 1-1.29.31c-3.26-2-8.23-2.58-12.09-1.41a.94.94 0 1 1-.54-1.8c4.4-1.33 9.88-.69 13.61 1.6.44.27.58.85.31 1.3zm.13-3.4C15.2 8.32 8.77 8.1 5.05 9.23a1.13 1.13 0 1 1-.65-2.16c4.27-1.3 11.37-1.05 15.85 1.61a1.13 1.13 0 0 1-1.15 1.95z"/></svg><span>follow on spotify</span></a><a class="fbtn ig" href="https://www.instagram.com/anaccelle/" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2.2c3.2 0 3.6 0 4.8.07 1.17.05 1.8.25 2.23.41.56.22.96.48 1.38.9.42.42.68.82.9 1.38.16.42.36 1.06.41 2.23.06 1.27.07 1.65.07 4.85s0 3.58-.07 4.85c-.05 1.17-.25 1.8-.41 2.23-.22.56-.48.96-.9 1.38-.42.42-.82.68-1.38.9-.42.16-1.06.36-2.23.41-1.27.06-1.65.07-4.85.07s-3.58 0-4.85-.07c-1.17-.05-1.8-.25-2.23-.41a3.7 3.7 0 0 1-1.38-.9 3.7 3.7 0 0 1-.9-1.38c-.16-.42-.36-1.06-.41-2.23C2.2 15.58 2.2 15.2 2.2 12s0-3.58.07-4.85c.05-1.17.25-1.8.41-2.23.22-.56.48-.96.9-1.38.42-.42.82-.68 1.38-.9.42-.16 1.06-.36 2.23-.41C8.42 2.2 8.8 2.2 12 2.2zm0 4.86a4.94 4.94 0 1 0 0 9.88 4.94 4.94 0 0 0 0-9.88zm0 8.15a3.21 3.21 0 1 1 0-6.42 3.21 3.21 0 0 1 0 6.42zm5.14-9.5a1.15 1.15 0 1 0 0 2.3 1.15 1.15 0 0 0 0-2.3z"/></svg><span>follow on instagram</span></a></div>
+  <footer>© <span id="yr">2026</span> anaccelle<span class="credit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></footer>
+</main>
+<script>
+try{document.getElementById("yr").textContent=new Date().getFullYear();}catch(e){}
+document.querySelectorAll(".bio .copy").forEach(b=>b.addEventListener("click",async()=>{
+  const t=[...b.parentElement.querySelectorAll("p")].map(p=>p.textContent).join("\n\n");
+  try{ await navigator.clipboard.writeText(t); b.textContent="{%en%}copied{%ja%}コピーしました{%/%}"; }catch(_){ b.textContent="—"; }
+  setTimeout(()=>b.textContent="copy",1600);
+}));
+</script>
+</body>
+</html>
