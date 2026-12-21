@@ -61,6 +61,10 @@
   .row.on .pop>video{opacity:1;filter:none;transform:none;
        transition:opacity 1s ease var(--d),filter 1.5s cubic-bezier(.2,.7,.1,1) var(--d),transform 1.6s cubic-bezier(.16,1,.3,1) var(--d)}
   .row.on .pop{animation:breathe 5.2s ease-in-out calc(var(--d) + 1.4s) infinite}
+  /* touch screens: same soft bloom, just quicker */
+  @media (hover:none){
+    .row.on .pop>video{transition:opacity .55s ease var(--d),filter .8s cubic-bezier(.2,.7,.1,1) var(--d),transform .9s cubic-bezier(.16,1,.3,1) var(--d)}
+  }
   @keyframes breathe{50%{scale:1.025}}
   .pop img,.pop video{width:100%;height:auto;display:block}
   .pop.vid,.row.on .pop.vid{cursor:default;pointer-events:none}
@@ -131,9 +135,11 @@ const mobile = () => innerWidth < 760;
 // extra animation clips shown with a photo row: row index -> clip numbers
 // four anaccelle words, animation clips only (photos are kept in images/visuals for later)
 const GROUPS = [[7,3,5],[2,4],[1,6],[8,9]];
+// phones get lighter 540px clips and load them right away, so a tap shows them at once
+const SM = matchMedia("(max-width:760px), (hover:none)").matches ? "-sm" : "";
 const stack = document.getElementById("stack");
 stack.innerHTML = GROUPS.map((g,r) => `<div class="row" data-r="${r}" data-n="${g.length}"><button class="word">anaccelle</button><div class="pops">${
-  g.map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v3/0${n}.mp4?v=1" poster="images/visuals/v3/0${n}.jpg?v=1" width="960" height="540" muted loop playsinline preload="none" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
+  g.map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v3/0${n}${SM}.mp4?v=1" poster="images/visuals/v3/0${n}${SM}.jpg?v=1" width="960" height="540" muted loop playsinline preload="${SM ? "auto" : "none"}" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
 }</div></div>`).join("");
 const rows = [...stack.querySelectorAll(".row")];
 
@@ -151,7 +157,7 @@ function place(){
       el.style.setProperty("--x", `${x}vw`);
       el.style.setProperty("--y", `${y}vh`);
       el.style.setProperty("--w", `${w}vw`);
-      el.style.setProperty("--d", `${+el.dataset.k * 220}ms`);
+      el.style.setProperty("--d", `${+el.dataset.k * (SM ? 110 : 220)}ms`);
     });
   });
 }
