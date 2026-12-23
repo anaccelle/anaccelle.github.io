@@ -849,15 +849,15 @@ function onLand(i){
 
 
 /* ---------- opening covers: 1 animation clip / 2 night city + live time ----------
-   トップページを開く／更新するたびに 1→2→3→4→5→1… の順で出ます。確認用: ?cover=1 〜 ?cover=5 （1,3,4,5 はアニメーション、2 は夜景＋時刻） */
+   トップページを開く／更新するたびに 1→2→1… の順で出ます。確認用: ?cover=1 / ?cover=2 （1 はアニメーション、2 は夜景＋時刻） */
 (()=>{
   const intro=document.getElementById("intro");
   const forced=+(new URLSearchParams(location.search).get("cover")||0);
   if(reduce){ intro.remove(); return; }   // トップページを開く・更新するたびにカバーが出ます
   let v;
-  // order: 1 animation → 2 night city (New York) with the live US Eastern time → 3–5 more animations
+  // order: 1 animation → 2 night city (New York) with the live US Eastern time
   // each entry: [cover type, animation clip]  (type 1 = full-screen animation, 0 = night city)
-  const ROT=[[1,""],[0,""],[1,"2",1],[1,"3",1],[1,"4",1]];   // third value 1 = lower-res clip: shown smaller in the centre
+  const ROT=[[1,""],[0,""]];   // optional third value 1 = lower-res clip, shown smaller in the centre
   let clip="", framed=0;
   { let r;
     if(forced>=1 && forced<=ROT.length) r=ROT[forced-1];
