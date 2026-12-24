@@ -98,13 +98,19 @@
 <div id="loginView" class="login" hidden>
   <h1>anaccelle</h1>
   <p class="hint">Website admin. Change songs, news, videos, visuals and photos on anaccelle.com.</p>
+  <form id="pwForm" class="card" hidden>
+    <label><span>Password</span><input id="pwIn" type="password" autocomplete="current-password" required></label>
+    <div class="err" id="pwErr" hidden></div>
+    <button class="btn primary" style="width:100%">Sign in</button>
+    <p class="hint" style="margin:12px 0 0"><a href="#" id="useKey">Sign in with an access key instead</a></p>
+  </form>
   <form id="loginForm" class="card">
     <label><span>Your access key</span><input id="tokenIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required></label>
     <div class="err" id="loginErr" hidden></div>
     <button class="btn primary" style="width:100%">Sign in</button>
-    <p class="hint" style="margin:12px 0 0">The key stays on this phone only. You only need to do this once.</p>
+    <p class="hint" style="margin:12px 0 0">The key stays on this phone only. After signing in, you can set a normal password under “password”, so you won't need the key again.</p>
   </form>
-  <details class="card">
+  <details class="card" id="keyHelp">
     <summary style="cursor:pointer">How to get an access key (one time, about 2 minutes)</summary>
     <ol class="steps">
       <li>Sign in to <b>github.com</b> as <b>anaccelle</b>.</li>
@@ -119,7 +125,7 @@
 
 <div id="appView" hidden>
   <header>
-    <div class="top"><div class="brand">anaccelle<small>admin</small></div><div class="row" style="gap:14px"><a href="/" target="_blank" rel="noopener">view site ↗</a><a href="#" id="signOut">sign out</a></div></div>
+    <div class="top"><div class="brand">anaccelle<small>admin</small></div><div class="row" style="gap:14px"><a href="/" target="_blank" rel="noopener">view site ↗</a><a href="#" id="setPw">password</a><a href="#" id="signOut">sign out</a></div></div>
     <nav class="tabs" id="tabs">
       <button data-tab="releases" class="on">New releases</button>
       <button data-tab="news">News</button>
@@ -565,6 +571,67 @@ async function replacePhoto(k, file) {
   } catch (e) { busy(false); alert("This photo can't be read here. Try a JPEG or PNG."); }
 }
 
+
+/* ---------------- password (wraps the access key) ---------------- */
+// admin/key.json holds the access key locked with the password (PBKDF2 + AES-GCM). The password never leaves the phone.
+const ITER = 600000;
+const u8 = b => Uint8Array.from(atob(b), c => c.charCodeAt(0));
+const b64 = a => btoa(String.fromCharCode(...new Uint8Array(a)));
+async function pwKey(pw, salt, iter) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+  return crypto.subtle.deriveKey({ name: "PBKDF2", salt, iterations: iter, hash: "SHA-256" }, base, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]);
+}
+async function lock(tok, pw) {
+  const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, await pwKey(pw, salt, ITER), new TextEncoder().encode(tok));
+  return { v: 1, iter: ITER, salt: b64(salt), iv: b64(iv), data: b64(ct) };
+}
+async function unlock(k, pw) {
+  const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: u8(k.iv) }, await pwKey(pw, u8(k.salt), k.iter), u8(k.data));
+  return new TextDecoder().decode(pt);
+}
+async function getLock() { try { const r = await fetch(`/admin/key.json?t=${Date.now()}`, { cache: "no-store" }); return r.ok ? await r.json() : null; } catch (_) { return null; } }
+function setPassword() {
+  openSheet(`${sheetHead("Password")}
+  <form id="f" class="card">
+    <p class="hint">Choose a password for this admin page. Use it on any phone or computer instead of the access key. Make it at least 10 characters; a short phrase is easy to remember and hard to guess.</p>
+    <label><span>New password</span><input type="password" name="a" autocomplete="new-password" minlength="10" required></label>
+    <label><span>Type it again</span><input type="password" name="b" autocomplete="new-password" required></label>
+    <div class="err" id="fErr" hidden></div>
+    <button class="btn primary">Save password</button>
+  </form>`);
+  const f = $("#f");
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = t => { $("#fErr").textContent = t; $("#fErr").hidden = false; };
+    if (f.a.value.length < 10) return err("Please use at least 10 characters.");
+    if (f.a.value !== f.b.value) return err("The two passwords don't match.");
+    busy(true, "Saving the password…");
+    try {
+      const k = await lock(token, f.a.value);
+      const blob = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: JSON.stringify(k) + "\n", encoding: "utf-8" }) });
+      for (let attempt = 0; attempt < 3; attempt++) {
+        const ref = await gh(`/git/ref/heads/${BRANCH}`), head = await gh(`/git/commits/${ref.object.sha}`);
+        const tree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree: [{ path: "admin/key.json", mode: "100644", type: "blob", sha: blob.sha }] }) });
+        const commit = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: "Admin: set the admin password", tree: tree.sha, parents: [ref.object.sha] }) });
+        try { await gh(`/git/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) }); break; } catch (e2) { if (e2.status !== 422 || attempt === 2) throw e2; }
+      }
+      busy(false); closeSheet(); alert("Password saved. In about a minute you can sign in with it on any device.");
+    } catch (e2) { busy(false); err("Couldn't save the password. Please try again."); }
+  };
+}
+$("#setPw").onclick = e => { e.preventDefault(); setPassword(); };
+$("#useKey").onclick = e => { e.preventDefault(); $("#pwForm").hidden = true; $("#loginForm").hidden = false; $("#keyHelp").hidden = false; };
+$("#pwForm").onsubmit = async e => {
+  e.preventDefault();
+  busy(true, "Signing in…");
+  const k = await getLock();
+  if (!k) { busy(false); $("#pwErr").hidden = false; $("#pwErr").textContent = "No password is set yet. Sign in with the access key first."; return; }
+  try { token = await unlock(k, $("#pwIn").value); }
+  catch (_) { busy(false); $("#pwErr").hidden = false; $("#pwErr").textContent = "Wrong password."; return; }
+  busy(false); await start(true);
+};
+
 /* ---------------- start ---------------- */
 $("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.tab; render(); scrollTo(0, 0); });
 $("#publishBtn").onclick = () => publish();
@@ -583,12 +650,14 @@ async function start(fromLogin) {
   } catch (e) {
     busy(false);
     $("#loginView").hidden = false; $("#appView").hidden = true;
+    if (fromLogin && !$("#pwForm").hidden) { $("#pwErr").hidden = false; $("#pwErr").textContent = e.status === 401 ? "The saved access key has expired. Sign in with a new access key and set the password again." : "Couldn't connect. Check your internet and try again."; return; }
     if (fromLogin) { $("#loginErr").hidden = false; $("#loginErr").textContent = e.status === 401 ? "That key didn't work. Check that you copied all of it." : e.status === 403 || e.status === 404 ? "This key can't edit anaccelle/anaccelle.github.io. Give it Contents: Read and write for that repository." : "Couldn't connect. Check your internet and try again."; }
     else if (e.status === 401) localStorage.removeItem(KEY);
   }
 }
 token = localStorage.getItem(KEY) || "";
-if (token) start(false); else $("#loginView").hidden = false;
+if (token) start(false);
+else getLock().then(k => { $("#loginView").hidden = false; if (k) { $("#pwForm").hidden = false; $("#loginForm").hidden = true; $("#keyHelp").hidden = true; } });
 </script>
 </body>
 </html>
