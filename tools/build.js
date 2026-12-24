@@ -10,6 +10,7 @@ for (const [name, path] of Object.entries(PAGES)) {
   for (const lang of ['en', 'ja']) {
     let html = out(src, lang, path);
     if (/\{%(en|ja|\/|langsw|langmenu)%\}/.test(html)) throw new Error(`unresolved token in ${lang} ${name}`);
+    html = html.replace(/<!--@data [\w-]+-->|<!--@end-->|\/\*@data [\w-]+\*\/|\/\*@end\*\//g, '');
     html = html.replace('<!DOCTYPE html>\n', '<!DOCTYPE html>\n' + NOTE);
     fs.writeFileSync(lang === 'en' ? `${name}.html` : `ja/${name}.html`, html);
   }

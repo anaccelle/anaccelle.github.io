@@ -1,0 +1,50 @@
+{
+  "top": {
+    "label": "Top photo (first screen)",
+    "file": "images/top.jpg",
+    "fileSm": "images/top-sm.jpg",
+    "width": 2200,
+    "widthSm": 1100,
+    "v": 2
+  },
+  "about": {
+    "label": "Profile photo (about)",
+    "file": "images/about.jpg",
+    "fileSm": "images/about-sm.jpg",
+    "width": 2200,
+    "widthSm": 1100,
+    "v": 1
+  },
+  "visuals": {
+    "label": "Visuals photo",
+    "file": "images/visuals.jpg",
+    "fileSm": "images/visuals-sm.jpg",
+    "width": 1600,
+    "widthSm": 900,
+    "v": 1
+  },
+  "contact": {
+    "label": "Contact photo",
+    "file": "images/contact.jpg",
+    "fileSm": "images/contact-sm.jpg",
+    "width": 2000,
+    "widthSm": 1000,
+    "v": 1
+  },
+  "music": {
+    "label": "Press photo (road)",
+    "file": "images/music.jpg",
+    "fileSm": "images/music-sm.jpg",
+    "width": 2200,
+    "widthSm": 1100,
+    "v": 1
+  },
+  "bg": {
+    "label": "Background (night city)",
+    "file": "images/bg.jpg",
+    "fileSm": "images/bg-sm.jpg",
+    "width": 2400,
+    "widthSm": 1200,
+    "v": 1
+  }
+}

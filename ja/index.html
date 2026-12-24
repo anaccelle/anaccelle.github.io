@@ -167,7 +167,7 @@
 
   /* ---------- content ---------- */
   .logo{font-size:clamp(48px,8.5vw,128px);font-weight:500;letter-spacing:.02em;line-height:1;text-shadow:0 2px 30px rgba(0,0,0,.45)}
-  /* トップの写真（/images/top.jpg を差し替えれば写真が変わります） */
+  /* トップの写真（/images/top.jpg?v=2 を差し替えれば写真が変わります） */
   .face.intro{background:#000 url(/images/top.jpg?v=2) 60% 40% / cover no-repeat}
   .face.intro{align-items:flex-end;padding-bottom:clamp(28px,5vh,56px)}
   .face.intro::before{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05) 0%,rgba(0,0,0,.1) 45%,rgba(0,0,0,.7) 100%)}
@@ -1021,14 +1021,14 @@ setInterval(autoTick, AUTO_MS);
 <script>
 /* music face: a 20-second montage (5 s of each video) plays behind a menu of the three videos */
 const MVS = [
-  { t:"4am",        file:"/images/4am-mv.mp4?v=2",        poster:"/images/4am-mv.jpg?v=2",        page:"songs/4am" },
-  { t:"haven",      file:"/images/haven-mv.mp4?v=2",      poster:"/images/haven-mv.jpg?v=2",      page:"songs/haven" },
-  { t:"stay",       vimeo:"1257587664",                  poster:"https://i.vimeocdn.com/video/2241195913-4570edf4f6c06828c3052c701eb997f148af444daeca2db4be14f6cd7c377297-d_1280x720?region=us", page:"songs/stay" },
-  { t:"my side",    file:"/images/my-side-mv.mp4?v=2",    poster:"/images/my-side-mv.jpg?v=2",    page:"songs/my-side" },
-  { t:"honeycrisp", file:"/images/honeycrisp-mv.mp4?v=2", poster:"/images/honeycrisp-mv.jpg?v=2", page:"songs/honeycrisp" }
+  {"t":"4am","file":"/images/4am-mv.mp4?v=2","poster":"/images/4am-mv.jpg?v=2","page":"songs/4am"},
+  {"t":"haven","file":"/images/haven-mv.mp4?v=2","poster":"/images/haven-mv.jpg?v=2","page":"songs/haven"},
+  {"t":"stay","vimeo":"1257587664","poster":"https://i.vimeocdn.com/video/2241195913-4570edf4f6c06828c3052c701eb997f148af444daeca2db4be14f6cd7c377297-d_1280x720?region=us","page":"songs/stay"},
+  {"t":"my side","file":"/images/my-side-mv.mp4?v=2","poster":"/images/my-side-mv.jpg?v=2","page":"songs/my-side"},
+  {"t":"honeycrisp","file":"/images/honeycrisp-mv.mp4?v=2","poster":"/images/honeycrisp-mv.jpg?v=2","page":"songs/honeycrisp"}
 ];
-// the background montage shows these videos, 5 s each (STAY plays from Vimeo, so it is not in the montage)
-const MONTAGE = [0, 1, 3, 4];
+// the background montage (/images/mv-montage.mp4) shows these videos, 5 s each; it is a fixed file, so a new video is not in it
+const MONTAGE = [0,1,3,4];
 (()=>{ const v=document.getElementById("musicVid"); if(!v) return;
   v.src = innerWidth < 760 ? "/images/mv-montage-sm.mp4?v=4" : "/images/mv-montage.mp4?v=4";
   v.muted = true; const p = v.play(); if(p) p.catch(()=>{});

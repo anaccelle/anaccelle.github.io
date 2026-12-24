@@ -1,0 +1,73 @@
+[
+  [
+    {
+      "video": "images/visuals/v3/07.mp4",
+      "videoSm": "images/visuals/v3/07-sm.mp4",
+      "poster": "images/visuals/v3/07.jpg",
+      "posterSm": "images/visuals/v3/07-sm.jpg",
+      "v": 1
+    },
+    {
+      "video": "images/visuals/v3/03.mp4",
+      "videoSm": "images/visuals/v3/03-sm.mp4",
+      "poster": "images/visuals/v3/03.jpg",
+      "posterSm": "images/visuals/v3/03-sm.jpg",
+      "v": 1
+    },
+    {
+      "video": "images/visuals/v3/05.mp4",
+      "videoSm": "images/visuals/v3/05-sm.mp4",
+      "poster": "images/visuals/v3/05.jpg",
+      "posterSm": "images/visuals/v3/05-sm.jpg",
+      "v": 1
+    }
+  ],
+  [
+    {
+      "video": "images/visuals/v3/02.mp4",
+      "videoSm": "images/visuals/v3/02-sm.mp4",
+      "poster": "images/visuals/v3/02.jpg",
+      "posterSm": "images/visuals/v3/02-sm.jpg",
+      "v": 1
+    },
+    {
+      "video": "images/visuals/v3/04.mp4",
+      "videoSm": "images/visuals/v3/04-sm.mp4",
+      "poster": "images/visuals/v3/04.jpg",
+      "posterSm": "images/visuals/v3/04-sm.jpg",
+      "v": 1
+    }
+  ],
+  [
+    {
+      "video": "images/visuals/v3/01.mp4",
+      "videoSm": "images/visuals/v3/01-sm.mp4",
+      "poster": "images/visuals/v3/01.jpg",
+      "posterSm": "images/visuals/v3/01-sm.jpg",
+      "v": 1
+    },
+    {
+      "video": "images/visuals/v3/06.mp4",
+      "videoSm": "images/visuals/v3/06-sm.mp4",
+      "poster": "images/visuals/v3/06.jpg",
+      "posterSm": "images/visuals/v3/06-sm.jpg",
+      "v": 1
+    }
+  ],
+  [
+    {
+      "video": "images/visuals/v3/08.mp4",
+      "videoSm": "images/visuals/v3/08-sm.mp4",
+      "poster": "images/visuals/v3/08.jpg",
+      "posterSm": "images/visuals/v3/08-sm.jpg",
+      "v": 1
+    },
+    {
+      "video": "images/visuals/v3/09.mp4",
+      "videoSm": "images/visuals/v3/09-sm.mp4",
+      "poster": "images/visuals/v3/09.jpg",
+      "posterSm": "images/visuals/v3/09-sm.jpg",
+      "v": 1
+    }
+  ]
+]

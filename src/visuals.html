@@ -134,12 +134,12 @@ const mobile = () => innerWidth < 760;
 
 // extra animation clips shown with a photo row: row index -> clip numbers
 // four anaccelle words, animation clips only (photos are kept in images/visuals for later)
-const GROUPS = [[7,3,5],[2,4],[1,6],[8,9]];
+/*@data clips*/const CLIPS = [[{"video":"images/visuals/v3/07.mp4","videoSm":"images/visuals/v3/07-sm.mp4","poster":"images/visuals/v3/07.jpg","posterSm":"images/visuals/v3/07-sm.jpg","v":1},{"video":"images/visuals/v3/03.mp4","videoSm":"images/visuals/v3/03-sm.mp4","poster":"images/visuals/v3/03.jpg","posterSm":"images/visuals/v3/03-sm.jpg","v":1},{"video":"images/visuals/v3/05.mp4","videoSm":"images/visuals/v3/05-sm.mp4","poster":"images/visuals/v3/05.jpg","posterSm":"images/visuals/v3/05-sm.jpg","v":1}],[{"video":"images/visuals/v3/02.mp4","videoSm":"images/visuals/v3/02-sm.mp4","poster":"images/visuals/v3/02.jpg","posterSm":"images/visuals/v3/02-sm.jpg","v":1},{"video":"images/visuals/v3/04.mp4","videoSm":"images/visuals/v3/04-sm.mp4","poster":"images/visuals/v3/04.jpg","posterSm":"images/visuals/v3/04-sm.jpg","v":1}],[{"video":"images/visuals/v3/01.mp4","videoSm":"images/visuals/v3/01-sm.mp4","poster":"images/visuals/v3/01.jpg","posterSm":"images/visuals/v3/01-sm.jpg","v":1},{"video":"images/visuals/v3/06.mp4","videoSm":"images/visuals/v3/06-sm.mp4","poster":"images/visuals/v3/06.jpg","posterSm":"images/visuals/v3/06-sm.jpg","v":1}],[{"video":"images/visuals/v3/08.mp4","videoSm":"images/visuals/v3/08-sm.mp4","poster":"images/visuals/v3/08.jpg","posterSm":"images/visuals/v3/08-sm.jpg","v":1},{"video":"images/visuals/v3/09.mp4","videoSm":"images/visuals/v3/09-sm.mp4","poster":"images/visuals/v3/09.jpg","posterSm":"images/visuals/v3/09-sm.jpg","v":1}]];/*@end*/
 // phones get lighter 540px clips and load them right away, so a tap shows them at once
 const SM = matchMedia("(max-width:760px), (hover:none)").matches ? "-sm" : "";
 const stack = document.getElementById("stack");
-stack.innerHTML = GROUPS.map((g,r) => `<div class="row" data-r="${r}" data-n="${g.length}"><button class="word">anaccelle</button><div class="pops">${
-  g.map((n,k) => `<figure class="pop vid" data-k="${k}"><video src="images/visuals/v3/0${n}${SM}.mp4?v=1" poster="images/visuals/v3/0${n}${SM}.jpg?v=1" width="960" height="540" muted loop playsinline preload="${SM ? "auto" : "none"}" aria-label="anaccelle animation ${n}"></video></figure>`).join("")
+stack.innerHTML = CLIPS.map((g,r) => `<div class="row" data-r="${r}" data-n="${g.length}"><button class="word">anaccelle</button><div class="pops">${
+  g.map((c,k) => `<figure class="pop vid" data-k="${k}"><video src="${(SM && c.videoSm) || c.video}?v=${c.v||1}" poster="${(SM && c.posterSm) || c.poster}?v=${c.v||1}" width="960" height="540" muted loop playsinline preload="${SM ? "auto" : "none"}" aria-label="anaccelle animation ${r*3+k+1}"></video></figure>`).join("")
 }</div></div>`).join("");
 const rows = [...stack.querySelectorAll(".row")];
 

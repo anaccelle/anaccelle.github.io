@@ -1,0 +1,38 @@
+# Rebuilds the site when the admin page (/admin) saves content to data/ or uploads files to images/.
+name: Rebuild from admin
+on:
+  push:
+    branches: [main]
+    paths: ['data/**', 'images/**']
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: admin-build
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build pages from data/
+        run: node tools/data.js && node tools/songs.js && node tools/prerender.js
+      - name: Commit the rebuilt pages
+        run: |
+          git config user.name "anaccelle"
+          git config user.email "anaccelle@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "nothing to rebuild"; exit 0; fi
+          git commit -m "Rebuild pages from admin changes"
+          git pull --rebase origin main
+          git push origin HEAD:main
+      - name: Ask GitHub Pages to publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo "Pages will publish from the push"

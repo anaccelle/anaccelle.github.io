@@ -52,21 +52,7 @@ const features = [{
   press: [['PR TIMES', 'https://prtimes.jp/main/html/rd/p/000000024.000168503.html'], ['livedoor news', 'https://news.livedoor.com/article/detail/32353760/'], ['Dtimes', 'https://dtimes.jp/post-1381874/'], ['entame rush', 'https://entamerush.jp/715355/']]
 }];
 // Music videos / visual teasers shown on a song page (self-hosted file + Vimeo link)
-const VIDEOS = {
-  haven: { file: '../images/haven-mv.mp4?v=2', poster: '../images/haven-mv.jpg?v=2', w: 1280, h: 630, label: 'official visual teaser',
-    title: 'anaccelle – haven (Official Visual Teaser)', date: '2026-12-18T00:00:00-05:00', dur: 'PT30S',
-    vimeo: 'https://vimeo.com/1256408611', embed: 'https://player.vimeo.com/video/1256408611' },
-  honeycrisp: { file: '../images/honeycrisp-mv.mp4?v=2', poster: '../images/honeycrisp-mv.jpg?v=2', w: 1280, h: 630, label: 'official visual',
-    title: 'anaccelle – honeycrisp (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT21S' },
-  stay: { iframe: 'https://player.vimeo.com/video/1257587664?title=0&byline=0&portrait=0&dnt=1', poster: 'https://i.vimeocdn.com/video/2241195913-4570edf4f6c06828c3052c701eb997f148af444daeca2db4be14f6cd7c377297-d_1280x720?region=us', label: 'official music video',
-    title: 'STAY by anaccelle (Official Music Video)', date: '2026-12-23T00:00:00-05:00', dur: 'PT2M17S',
-    vimeo: 'https://vimeo.com/1257587664', embed: 'https://player.vimeo.com/video/1257587664',
-    credits: ['Lyrics, music: anaccelle · Producer: LYNN · Music video: Silver Fox Production ATL, Inc. · Director: HIRO EDWARD SATO', '作詞・作曲：anaccelle ・ プロデューサー：LYNN ・ MV制作：Silver Fox Production ATL, Inc. ・ 監督：HIRO EDWARD SATO'] },
-  '4am': { file: '../images/4am-mv.mp4?v=2', poster: '../images/4am-mv.jpg?v=2', w: 1280, h: 720, label: 'official visual',
-    title: 'anaccelle – 4AM (Official Visual)', date: '2026-12-21T00:00:00-05:00', dur: 'PT40S' },
-  'my-side': { file: '../images/my-side-mv.mp4?v=2', poster: '../images/my-side-mv.jpg?v=2', w: 1280, h: 630, label: 'official visual',
-    title: 'anaccelle – my side (Official Visual)', date: '2026-12-20T00:00:00-05:00', dur: 'PT24S' }
-};
+const VIDEOS = require('./videos.gen.json'); // written by tools/data.js from data/videos.json
 const items = releases.map(([t, d, id, img, ap], i) => ({ t, d, id, img, ap, i }));
 function render(o) {
   const { t, d, id, img } = o, i = o.i;

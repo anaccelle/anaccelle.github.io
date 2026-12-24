@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#0b0b0c">
+<title>anaccelle · admin</title>
+<link rel="icon" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<style>
+  :root{--bg:#0b0b0c;--card:#151517;--line:#2a2a2e;--text:#f4f4f5;--dim:#9a9aa2;--accent:#fff;--ok:#7ad69a;--bad:#ff8a80;--r:14px}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Helvetica,Arial,sans-serif;-webkit-text-size-adjust:100%}
+  body{padding-bottom:calc(110px + env(safe-area-inset-bottom))}
+  a{color:inherit}
+  header{position:sticky;top:0;z-index:5;background:rgba(11,11,12,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top)) 16px 0}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .brand{font-size:20px;letter-spacing:.14em;font-weight:300}
+  .brand small{font-size:12px;letter-spacing:.08em;color:var(--dim);margin-left:8px}
+  .top a{font-size:13px;color:var(--dim);text-decoration:none}
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;padding:12px 0 10px;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{flex:0 0 auto;border:1px solid var(--line);background:none;color:var(--dim);padding:9px 15px;border-radius:999px;font:inherit;font-size:15px}
+  nav.tabs button.on{background:var(--accent);color:#000;border-color:var(--accent)}
+  main{max-width:720px;margin:0 auto;padding:18px 16px}
+  h2{font-weight:400;font-size:22px;margin:4px 0 4px;letter-spacing:.02em}
+  p.hint{color:var(--dim);margin:0 0 16px;font-size:14px}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--text);font:inherit;font-size:16px;cursor:pointer}
+  .btn.primary{background:var(--accent);color:#000;border-color:var(--accent);font-weight:600}
+  .btn.ghost{background:none}
+  .btn.small{min-height:36px;padding:0 12px;font-size:14px;border-radius:10px}
+  .btn.danger{color:var(--bad)}
+  .btn:disabled{opacity:.4}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .list{display:flex;flex-direction:column;gap:10px;margin:14px 0}
+  .item{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:10px}
+  .item img,.item video{width:64px;height:64px;object-fit:cover;border-radius:10px;background:#222;flex:0 0 auto}
+  .item .wide{width:96px;height:54px}
+  .item .t{flex:1;min-width:0}
+  .item .t b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .item .t span{color:var(--dim);font-size:13px}
+  .item .acts{display:flex;gap:6px;flex:0 0 auto}
+  .iconbtn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:none;color:var(--text);font-size:16px;display:inline-flex;align-items:center;justify-content:center;cursor:pointer}
+  .iconbtn:disabled{opacity:.25}
+  .tag{display:inline-block;font-size:11px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);border-radius:999px;padding:1px 8px;margin-left:6px;color:var(--dim)}
+  .tag.edit{color:#ffd479;border-color:#5a4a1e}
+  form.card,.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;margin:14px 0}
+  label{display:block;margin:0 0 14px;font-size:14px;color:var(--dim)}
+  label>span{display:block;margin-bottom:6px}
+  input[type=text],input[type=url],input[type=date],input[type=password],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--text);background:#0e0e10;border:1px solid var(--line);border-radius:10px;padding:12px}
+  textarea{min-height:84px;resize:vertical}
+  input[type=file]{font-size:15px;color:var(--dim);max-width:100%}
+  .check{display:flex;gap:10px;align-items:center;color:var(--text);font-size:15px}
+  .check input{width:22px;height:22px}
+  .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  @media(max-width:520px){.two{grid-template-columns:1fr}}
+  .preview{display:flex;gap:10px;align-items:center;margin:-4px 0 14px;color:var(--dim);font-size:13px}
+  .preview img,.preview video{max-width:140px;max-height:100px;border-radius:10px;background:#222}
+  .vrow{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:12px;margin:12px 0}
+  .vrow h3{font-weight:400;font-size:15px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center;color:var(--dim)}
+  .clips{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+  .clip{position:relative;border-radius:10px;overflow:hidden;background:#222;aspect-ratio:16/9}
+  .clip img{width:100%;height:100%;object-fit:cover;display:block}
+  .clip .ctl{position:absolute;inset:auto 0 0 0;display:flex;justify-content:space-between;padding:4px;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+  .clip .ctl button{width:30px;height:30px;border-radius:8px;border:0;background:rgba(0,0,0,.55);color:#fff;font-size:14px}
+  .photos{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+  .photo{background:var(--card);border:1px solid var(--line);border-radius:var(--r);overflow:hidden}
+  .photo img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:#222}
+  .photo div{padding:10px}
+  .photo b{display:block;font-weight:500;font-size:14px;margin-bottom:8px}
+  .bar{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(11,11,12,.94);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .bar .msg{font-size:14px;color:var(--dim);min-width:0}
+  .bar .msg b{color:var(--text);font-weight:500}
+  .bar .btn{flex:0 0 auto}
+  .login{max-width:520px;margin:8vh auto 0;padding:0 18px}
+  .login h1{font-weight:300;letter-spacing:.16em;font-size:28px;margin:0 0 6px}
+  ol.steps{padding-left:20px;color:var(--dim);font-size:14px;line-height:1.6}
+  ol.steps b{color:var(--text);font-weight:500}
+  .err{color:var(--bad);font-size:14px;margin:8px 0}
+  .ok{color:var(--ok)}
+  .empty{color:var(--dim);font-size:14px;padding:10px 2px}
+  .toast{position:fixed;left:50%;top:calc(16px + env(safe-area-inset-top));transform:translateX(-50%);z-index:9;background:#fff;color:#000;padding:10px 16px;border-radius:999px;font-size:14px;box-shadow:0 8px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .25s}
+  .toast.on{opacity:1}
+  .modal{position:fixed;inset:0;z-index:8;background:rgba(0,0,0,.7);display:none;align-items:flex-end;justify-content:center}
+  .modal.on{display:flex}
+  .modal .sheet{width:100%;max-width:720px;max-height:92vh;overflow:auto;background:var(--bg);border:1px solid var(--line);border-radius:18px 18px 0 0;padding:18px 16px calc(24px + env(safe-area-inset-bottom))}
+  .sheet .head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}
+  .sheet .head h2{margin:0}
+  .busy{position:fixed;inset:0;z-index:10;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;flex-direction:column;gap:14px;font-size:15px;text-align:center;padding:24px}
+  .busy.on{display:flex}
+  .spin{width:34px;height:34px;border-radius:50%;border:3px solid #444;border-top-color:#fff;animation:sp 1s linear infinite}
+  @keyframes sp{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loginView" class="login" hidden>
+  <h1>anaccelle</h1>
+  <p class="hint">Website admin. Change songs, news, videos, visuals and photos on anaccelle.com.</p>
+  <form id="loginForm" class="card">
+    <label><span>Your access key</span><input id="tokenIn" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" required></label>
+    <div class="err" id="loginErr" hidden></div>
+    <button class="btn primary" style="width:100%">Sign in</button>
+    <p class="hint" style="margin:12px 0 0">The key stays on this phone only. You only need to do this once.</p>
+  </form>
+  <details class="card">
+    <summary style="cursor:pointer">How to get an access key (one time, about 2 minutes)</summary>
+    <ol class="steps">
+      <li>Sign in to <b>github.com</b> as <b>anaccelle</b>.</li>
+      <li>Open <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener"><b>Settings → Developer settings → Fine-grained tokens → Generate new token</b></a>.</li>
+      <li>Name: <b>anaccelle admin</b>. Expiration: <b>1 year</b> (or longer).</li>
+      <li>Repository access: <b>Only select repositories</b> → <b>anaccelle/anaccelle.github.io</b>.</li>
+      <li>Permissions → Repository permissions: <b>Contents: Read and write</b>. Optional: <b>Actions: Read-only</b>, so this page can show when the site has finished updating.</li>
+      <li>Tap <b>Generate token</b>, copy it, and paste it above.</li>
+    </ol>
+  </details>
+</div>
+
+<div id="appView" hidden>
+  <header>
+    <div class="top"><div class="brand">anaccelle<small>admin</small></div><div class="row" style="gap:14px"><a href="/" target="_blank" rel="noopener">view site ↗</a><a href="#" id="signOut">sign out</a></div></div>
+    <nav class="tabs" id="tabs">
+      <button data-tab="releases" class="on">New releases</button>
+      <button data-tab="news">News</button>
+      <button data-tab="videos">Music videos</button>
+      <button data-tab="visuals">Visuals</button>
+      <button data-tab="photos">Photos</button>
+    </nav>
+  </header>
+  <main id="main"></main>
+  <div class="bar"><div class="msg" id="barMsg">Loading…</div><button class="btn primary" id="publishBtn" disabled>Publish</button></div>
+</div>
+
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+<div class="busy" id="busy"><div class="spin"></div><div id="busyMsg">Working…</div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const OWNER = "anaccelle", REPO = "anaccelle.github.io", BRANCH = "main", SITE = "https://anaccelle.com";
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+const KEY = "anaccelle-admin-token";
+const FILES = ["releases", "news", "videos", "visuals", "photos"];
+const SCDN = "https://i.scdn.co/image/ab67616d00001e02";
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+const slug = t => t.toLowerCase().replace(/!/g, "i").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const clone = o => JSON.parse(JSON.stringify(o));
+const today = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+const toDot = iso => iso.replace(/-/g, ".");
+const toIso = dot => dot.replace(/\./g, "-");
+const coverURL = v => !v ? "" : v.startsWith("http") ? v : SCDN + v;
+const assetURL = p => !p ? "" : /^(https?:|blob:|data:)/.test(p) ? p : `${SITE}/${p.replace(/^\//, "")}`;
+
+let token = "", data = null, saved = null, uploads = new Map(), tab = "releases";
+// uploads: repo path -> { b64, url } waiting to be published; url previews the file before it is live
+
+/* ---------------- GitHub ---------------- */
+async function gh(path, opt = {}) {
+  const r = await fetch(path.startsWith("http") ? path : API + path, { ...opt, cache: "no-store",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "X-GitHub-Api-Version": "2022-11-28", ...(opt.body ? { "Content-Type": "application/json" } : {}) } });
+  if (!r.ok) { const e = new Error(`${r.status}`); e.status = r.status; try { e.body = await r.json(); } catch (_) {} throw e; }
+  return r.status === 204 ? null : r.json();
+}
+const b64ToText = b => new TextDecoder().decode(Uint8Array.from(atob(b.replace(/\n/g, "")), c => c.charCodeAt(0)));
+async function loadData() {
+  const out = {};
+  await Promise.all(FILES.map(async f => { const j = await gh(`/contents/data/${f}.json?ref=${BRANCH}`); out[f] = JSON.parse(b64ToText(j.content)); }));
+  return out;
+}
+async function publish() {
+  const changed = FILES.filter(f => JSON.stringify(data[f]) !== JSON.stringify(saved[f]));
+  if (!changed.length && !uploads.size) return;
+  busy(true, "Uploading…");
+  try {
+    const entries = [];
+    let n = 0;
+    for (const [path, u] of uploads) {
+      busy(true, `Uploading files… ${++n} of ${uploads.size}`);
+      const b = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: u.b64, encoding: "base64" }) });
+      entries.push({ path, mode: "100644", type: "blob", sha: b.sha });
+    }
+    for (const f of changed) {
+      const b = await gh("/git/blobs", { method: "POST", body: JSON.stringify({ content: JSON.stringify(data[f], null, 2) + "\n", encoding: "utf-8" }) });
+      entries.push({ path: `data/${f}.json`, mode: "100644", type: "blob", sha: b.sha });
+    }
+    busy(true, "Saving…");
+    const msg = "Admin: update " + [...changed, ...(uploads.size ? [`${uploads.size} file${uploads.size > 1 ? "s" : ""}`] : [])].join(", ");
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const ref = await gh(`/git/ref/heads/${BRANCH}`);
+      const head = await gh(`/git/commits/${ref.object.sha}`);
+      const tree = await gh("/git/trees", { method: "POST", body: JSON.stringify({ base_tree: head.tree.sha, tree: entries }) });
+      const commit = await gh("/git/commits", { method: "POST", body: JSON.stringify({ message: msg, tree: tree.sha, parents: [ref.object.sha] }) });
+      try { await gh(`/git/refs/heads/${BRANCH}`, { method: "PATCH", body: JSON.stringify({ sha: commit.sha }) }); break; }
+      catch (e) { if (e.status !== 422 || attempt === 2) throw e; }
+    }
+    saved = clone(data); uploads.clear();
+    busy(false); render(); watchBuild();
+  } catch (e) {
+    busy(false);
+    alert(e.status === 403 || e.status === 404 ? "Your key can't save to the site. Check that it has Contents: Read and write for anaccelle/anaccelle.github.io." : `Couldn't publish (${e.message}). Nothing was changed on the site. Please try again.`);
+  }
+}
+async function watchBuild() {
+  const started = Date.now();
+  setBar(`<b>Published.</b> The site updates in about 1–2 minutes.`, false);
+  const tick = async () => {
+    const s = Math.round((Date.now() - started) / 1000);
+    try {
+      const r = await gh(`/actions/runs?branch=${BRANCH}&per_page=5`);
+      const run = (r.workflow_runs || []).find(x => x.name === "Rebuild from admin" && new Date(x.created_at).getTime() > started - 60000);
+      if (run && run.status === "completed") {
+        setBar(run.conclusion === "success" ? `<b class="ok">Live on anaccelle.com.</b> It can take another minute to show everywhere.` : `<b style="color:var(--bad)">The site update failed.</b> Your changes are saved; ask Noah or HIRO to check.`, dirty());
+        return;
+      }
+      setBar(`<b>Updating the site…</b> ${s}s`, false);
+    } catch (_) { if (s > 150) { setBar(`<b>Published.</b> It should be live on anaccelle.com now.`, dirty()); return; } setBar(`<b>Published.</b> The site updates in about 1–2 minutes. (${s}s)`, false); }
+    if (s < 600) setTimeout(tick, 8000);
+  };
+  setTimeout(tick, 6000);
+}
+
+/* ---------------- files ---------------- */
+const fileToB64 = f => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(String(r.result).split(",")[1]); r.onerror = rej; r.readAsDataURL(f); });
+const blobToB64 = fileToB64;
+async function resizeJpeg(file, width, quality = .86) {
+  const bmp = await createImageBitmap(file, { imageOrientation: "from-image" });
+  const w = Math.min(width, bmp.width), h = Math.round(bmp.height * w / bmp.width);
+  const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+  c.getContext("2d").drawImage(bmp, 0, 0, w, h);
+  return new Promise(r => c.toBlob(r, "image/jpeg", quality));
+}
+function videoInfo(file) {
+  // duration, size and a poster frame taken about 1 second in
+  return new Promise((res, rej) => {
+    const v = document.createElement("video"); v.muted = true; v.playsInline = true; v.preload = "auto";
+    v.src = URL.createObjectURL(file);
+    v.onloadedmetadata = () => { v.currentTime = Math.min(1, v.duration / 3); };
+    v.onseeked = () => {
+      const w = Math.min(1280, v.videoWidth), h = Math.round(v.videoHeight * w / v.videoWidth);
+      const c = Object.assign(document.createElement("canvas"), { width: w, height: h });
+      c.getContext("2d").drawImage(v, 0, 0, w, h);
+      c.toBlob(b => res({ poster: b, dur: v.duration, w: v.videoWidth, h: v.videoHeight }), "image/jpeg", .86);
+    };
+    v.onerror = () => rej(new Error("This video can't be read here. Try an MP4 file."));
+  });
+}
+async function addUpload(path, blob) {
+  uploads.set(path, { b64: await blobToB64(blob), url: URL.createObjectURL(blob) });
+  return path;
+}
+const preview = p => { const k = String(p || "").replace(SITE + "/", "").replace(/\?.*$/, ""); return uploads.has(k) ? uploads.get(k).url : assetURL(p); };
+const stamp = () => new Date().toISOString().replace(/[-:T]/g, "").slice(2, 12);
+const isoDur = s => { s = Math.round(s); const m = Math.floor(s / 60); return `PT${m ? m + "M" : ""}${s % 60}S`; };
+
+/* ---------------- lookups (Spotify / Vimeo) ---------------- */
+const spotifyId = u => (String(u).match(/album\/([A-Za-z0-9]{22})/) || String(u).match(/^([A-Za-z0-9]{22})$/) || [])[1];
+const appleId = u => (String(u).match(/(\d{6,})(?:\?.*)?$/) || String(u).match(/[?&]i=(\d+)/) || [])[1];
+const vimeoId = u => (String(u).match(/vimeo\.com\/(?:video\/)?(\d+)/) || String(u).match(/^(\d{6,})$/) || [])[1];
+async function spotifyCover(id) {
+  try {
+    const j = await fetch(`https://open.spotify.com/oembed?url=https://open.spotify.com/album/${id}`).then(r => r.json());
+    const m = (j.thumbnail_url || "").match(/ab67616d0000\w{4}([0-9a-f]{24})/);
+    return { cover: m ? m[1] : "", title: j.title || "" };
+  } catch (_) { return { cover: "", title: "" }; }
+}
+async function vimeoInfo(id) {
+  try { return await fetch(`https://vimeo.com/api/oembed.json?url=https://vimeo.com/${id}`).then(r => r.json()); } catch (_) { return null; }
+}
+const coverFromInput = v => { v = String(v).trim(); const m = v.match(/ab67616d0000\w{4}([0-9a-f]{24})/); return m ? m[1] : /^[0-9a-f]{24}$/.test(v) ? v : ""; };
+
+/* ---------------- UI helpers ---------------- */
+function busy(on, msg) { $("#busy").classList.toggle("on", on); if (msg) $("#busyMsg").textContent = msg; }
+function toast(t) { const el = $("#toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove("on"), 2200); }
+function dirty() { return !!saved && (uploads.size > 0 || FILES.some(f => JSON.stringify(data[f]) !== JSON.stringify(saved[f]))); }
+function setBar(html, enabled) { $("#barMsg").innerHTML = html; $("#publishBtn").disabled = !enabled; }
+function updateBar() {
+  if (!saved) return;
+  const n = FILES.filter(f => JSON.stringify(data[f]) !== JSON.stringify(saved[f])).length;
+  if (dirty()) setBar(`<b>Not published yet.</b> Changes in ${n || 1} section${n > 1 ? "s" : ""}${uploads.size ? `, ${uploads.size} new file${uploads.size > 1 ? "s" : ""}` : ""}.`, true);
+  else if (!/Published|Updating|Live|failed/.test($("#barMsg").textContent)) setBar("Everything is up to date.", false);
+}
+function openSheet(html) { $("#sheet").innerHTML = html; $("#modal").classList.add("on"); document.body.style.overflow = "hidden"; $("#sheet").scrollTop = 0; }
+function closeSheet() { $("#modal").classList.remove("on"); document.body.style.overflow = ""; }
+$("#modal").addEventListener("click", e => { if (e.target.id === "modal") closeSheet(); });
+const sheetHead = t => `<div class="head"><h2>${t}</h2><button class="iconbtn" type="button" onclick="closeSheet()" aria-label="close">✕</button></div>`;
+const move = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; };
+const changed = (f, i) => !saved || JSON.stringify(data[f][i]) !== JSON.stringify((saved[f] || [])[i]);
+function render() {
+  document.querySelectorAll("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === tab));
+  $("#main").innerHTML = VIEWS[tab]();
+  updateBar();
+}
+const after = () => { closeSheet(); render(); };
+
+/* ---------------- views ---------------- */
+const VIEWS = {
+releases() {
+  const r = data.releases;
+  return `<h2>New releases</h2><p class="hint">Your songs, newest first. Each song gets its own page and shows in the song list. Add a song the day it comes out.</p>
+  <button class="btn primary" onclick="editRelease(-1)">+ Add a new release</button>
+  <div class="list">${r.map((x, i) => `<div class="item"><img src="${coverURL(x.cover)}" alt=""><div class="t"><b>${esc(x.title)}${changed("releases", i) ? '<span class="tag edit">edited</span>' : ""}</b><span>${x.date}${i === 0 ? " · newest" : ""}</span></div>
+    <div class="acts"><button class="iconbtn" onclick="editRelease(${i})" aria-label="edit">✎</button></div></div>`).join("")}</div>`;
+},
+news() {
+  return `<h2>News</h2><p class="hint">Posts on the news page, newest first.</p>
+  <button class="btn primary" onclick="editNews(-1)">+ Add a news post</button>
+  <div class="list">${data.news.map((x, i) => `<div class="item"><img src="${esc(preview(coverURL(x.img)))}" alt=""><div class="t"><b>${esc(x.title)}${changed("news", i) ? '<span class="tag edit">edited</span>' : ""}</b><span>${x.date} · ${x.type}</span></div>
+    <div class="acts"><button class="iconbtn" onclick="editNews(${i})" aria-label="edit">✎</button></div></div>`).join("") || '<div class="empty">No news yet.</div>'}</div>`;
+},
+videos() {
+  return `<h2>Music videos</h2><p class="hint">Shown in the music videos box on the cube, on the videos page and on each song page. Order follows the song release dates.</p>
+  <button class="btn primary" onclick="editVideo(-1)">+ Add a music video</button>
+  <div class="list">${data.videos.map((x, i) => `<div class="item"><img class="wide" src="${esc(preview(x.poster))}" alt=""><div class="t"><b>${esc(x.name)}${x.isNew ? '<span class="tag">new</span>' : ""}${changed("videos", i) ? '<span class="tag edit">edited</span>' : ""}</b><span>${x.vimeo ? "Vimeo" : "video file"} · ${esc(x.label)}</span></div>
+    <div class="acts"><button class="iconbtn" onclick="editVideo(${i})" aria-label="edit">✎</button></div></div>`).join("")}</div>`;
+},
+visuals() {
+  const rows = data.visuals;
+  return `<h2>Visuals</h2><p class="hint">The animation clips on the visuals page. Each “anaccelle” word opens one row of 2 or 3 clips.</p>
+  ${rows.map((row, r) => `<div class="vrow"><h3>Row ${r + 1} · ${row.length} clip${row.length > 1 ? "s" : ""}<span class="row" style="gap:6px"><button class="iconbtn" onclick="vRow(${r},-1)" ${r === 0 ? "disabled" : ""} aria-label="row up">↑</button><button class="iconbtn" onclick="vRow(${r},1)" ${r === rows.length - 1 ? "disabled" : ""} aria-label="row down">↓</button></span></h3>
+    <div class="clips">${row.map((c, k) => `<div class="clip"><img src="${esc(preview(c.posterSm || c.poster))}" alt=""><div class="ctl"><button onclick="vClip(${r},${k},-1)" aria-label="move left">←</button><button onclick="vDel(${r},${k})" aria-label="remove">✕</button><button onclick="vClip(${r},${k},1)" aria-label="move right">→</button></div></div>`).join("")}</div>
+    ${row.length < 3 ? `<div style="margin-top:10px"><label class="btn small ghost" style="margin:0;color:var(--text)">+ Add clip<input type="file" accept="video/mp4,video/quicktime,video/*" hidden onchange="vAdd(${r}, this.files[0])"></label></div>` : ""}</div>`).join("")}
+  <button class="btn" onclick="data.visuals.push([]);render()">+ Add a row</button>
+  <p class="hint" style="margin-top:14px">Tip: short MP4 clips under 15 MB load best on phones. ← → moves a clip within its row; at the ends it moves to the next row.</p>`;
+},
+photos() {
+  return `<h2>Photos</h2><p class="hint">Replace a photo by choosing a new one. It is resized for computers and phones automatically.</p>
+  <div class="photos">${Object.entries(data.photos).map(([k, p]) => `<div class="photo"><img src="${esc(uploads.has(p.fileSm) ? uploads.get(p.fileSm).url : `${SITE}/${p.fileSm}?v=${p.v}`)}" alt=""><div><b>${esc(p.label)}${JSON.stringify(p) !== JSON.stringify(saved.photos[k]) ? '<span class="tag edit">new</span>' : ""}</b>
+    <label class="btn small" style="margin:0;color:var(--text);width:100%">Replace<input type="file" accept="image/*" hidden onchange="replacePhoto('${k}', this.files[0])"></label></div></div>`).join("")}</div>
+  <p class="hint" style="margin-top:14px">Use a horizontal photo for the top, profile, contact and background spots. The visuals photo is square.</p>`;
+}
+};
+
+/* ---------------- releases ---------------- */
+function editRelease(i) {
+  const x = i < 0 ? { title: "", date: toDot(today()), spotify: "", cover: "", apple: "" } : data.releases[i];
+  openSheet(`${sheetHead(i < 0 ? "New release" : "Edit release")}
+  <form id="f" class="card">
+    <label><span>Spotify link to the song</span><input type="url" name="sp" value="${x.spotify ? "https://open.spotify.com/album/" + x.spotify : ""}" placeholder="https://open.spotify.com/album/…" required></label>
+    <div class="preview" id="spPrev">${x.cover ? `<img src="${coverURL(x.cover)}" alt=""> cover from Spotify` : "Paste the Spotify link. The cover art comes from it."}</div>
+    <label><span>Song title (as written on Spotify)</span><input type="text" name="title" value="${esc(x.title)}" required></label>
+    <label><span>Release date</span><input type="date" name="date" value="${toIso(x.date)}" required></label>
+    <label><span>Apple Music link (optional)</span><input type="url" name="ap" value="${x.apple ? "https://music.apple.com/us/album/" + x.apple : ""}" placeholder="https://music.apple.com/…"></label>
+    <details><summary style="color:var(--dim);font-size:14px;margin-bottom:12px">Cover didn't load?</summary>
+      <label><span>Paste the cover image link (on Spotify: right-click the cover → copy image address)</span><input type="text" name="coverIn" value="${esc(x.cover)}"></label></details>
+    ${i < 0 ? `<label class="check"><input type="checkbox" name="news" checked> Also post it on the news page</label>` : ""}
+    <div class="err" id="fErr" hidden></div>
+    <div class="row" style="margin-top:8px"><button class="btn primary">${i < 0 ? "Add release" : "Save"}</button>${i >= 0 ? `<button type="button" class="btn danger ghost" onclick="delRelease(${i})">Delete</button>` : ""}</div>
+  </form>`);
+  const f = $("#f");
+  let cover = x.cover;
+  f.sp.addEventListener("change", async () => {
+    const id = spotifyId(f.sp.value); if (!id) { $("#spPrev").textContent = "That doesn't look like a Spotify album or single link."; return; }
+    $("#spPrev").textContent = "Getting the cover from Spotify…";
+    const s = await spotifyCover(id);
+    if (s.cover) { cover = s.cover; f.coverIn.value = s.cover; $("#spPrev").innerHTML = `<img src="${coverURL(cover)}" alt=""> cover from Spotify`; }
+    else $("#spPrev").textContent = "Couldn't get the cover automatically. Paste the cover image link below.";
+    if (s.title && !f.title.value) f.title.value = s.title;
+  });
+  f.onsubmit = e => {
+    e.preventDefault();
+    const id = spotifyId(f.sp.value), c = coverFromInput(f.coverIn.value) || cover, title = f.title.value.trim();
+    const err = t => { $("#fErr").textContent = t; $("#fErr").hidden = false; };
+    if (!id) return err("Please paste a Spotify album or single link.");
+    if (!c) return err("The cover art is missing. Paste the cover image link under “Cover didn't load?”.");
+    if (i < 0 && data.releases.some(r => slug(r.title) === slug(title))) return err("A song with this title is already on the list.");
+    const rec = { title, date: toDot(f.date.value), spotify: id, cover: c, apple: appleId(f.ap.value) || "" };
+    if (i < 0) {
+      data.releases.push(rec);
+      if (f.news.checked) {
+        const [y, m, d] = f.date.value.split("-").map(Number);
+        data.news.push({ date: rec.date, type: "release", title: `New single “${title}” is out now!`, ja: `${y}年${m}月${d}日、新曲「${title}」をリリースしました！`, img: c, links: [["listen on spotify", `https://open.spotify.com/album/${id}`]] });
+        data.news.sort((a, b) => b.date.localeCompare(a.date));
+      }
+    } else data.releases[i] = rec;
+    data.releases.sort((a, b) => b.date.localeCompare(a.date));
+    toast(i < 0 ? "Added. Tap Publish to put it on the site." : "Saved. Tap Publish to update the site.");
+    after();
+  };
+}
+function delRelease(i) {
+  const t = data.releases[i].title;
+  if (data.videos.some(v => slug(v.song) === slug(t))) return alert(`“${t}” has a music video. Remove the video first.`);
+  if (!confirm(`Remove “${t}” from the site? Its song page will be taken down.`)) return;
+  data.releases.splice(i, 1); after();
+}
+
+/* ---------------- news ---------------- */
+const TYPES = [["release", "new song"], ["video", "music video"], ["press", "press / feature"], ["live", "live / event"], ["info", "other news"]];
+function editNews(i) {
+  const x = i < 0 ? { date: toDot(today()), type: "info", title: "", jaTitle: "", en: "", ja: "", img: data.releases[0]?.cover || "", links: [["", ""]] } : clone(data.news[i]);
+  const links = [...(x.links || []), ["", ""], ["", ""]].slice(0, Math.max(3, (x.links || []).length + 1));
+  openSheet(`${sheetHead(i < 0 ? "New news post" : "Edit news post")}
+  <form id="f" class="card">
+    <div class="two"><label><span>Date</span><input type="date" name="date" value="${toIso(x.date)}" required></label>
+    <label><span>Type</span><select name="type">${TYPES.map(([v, t]) => `<option value="${v}" ${x.type === v ? "selected" : ""}>${t}</option>`).join("")}${TYPES.some(t => t[0] === x.type) ? "" : `<option value="${esc(x.type)}" selected>${esc(x.type)}</option>`}</select></label></div>
+    <label><span>Title (English)</span><input type="text" name="title" value="${esc(x.title)}" required placeholder="New single “…” is out now!"></label>
+    <label><span>Title (日本語, optional)</span><input type="text" name="jaTitle" value="${esc(x.jaTitle || "")}"></label>
+    <label><span>Text (English, optional)</span><textarea name="en">${esc(x.en || "")}</textarea></label>
+    <label><span>Text (日本語)</span><textarea name="ja" required>${esc(x.ja || "")}</textarea></label>
+    <label><span>Picture</span><select name="imgPick"><option value="">— choose a song cover —</option>${data.releases.map(r => `<option value="${r.cover}" ${x.img === r.cover ? "selected" : ""}>${esc(r.title)} cover</option>`).join("")}<option value="__upload" ${x.img && !data.releases.some(r => r.cover === x.img) ? "selected" : ""}>my own picture</option></select></label>
+    <div id="upWrap" ${x.img && !data.releases.some(r => r.cover === x.img) ? "" : "hidden"}><label><span>Upload a picture</span><input type="file" name="up" accept="image/*"></label></div>
+    <div class="preview" id="imgPrev">${x.img ? `<img src="${esc(preview(coverURL(x.img)))}" alt="">` : ""}</div>
+    <label><span>Vimeo link (optional, plays the video in the post)</span><input type="url" name="vimeo" value="${x.vimeo ? "https://vimeo.com/" + x.vimeo : ""}" placeholder="https://vimeo.com/…"></label>
+    <span style="display:block;color:var(--dim);font-size:14px;margin-bottom:6px">Links (button text, then the link)</span>
+    ${links.map(([t, u], k) => `<div class="two" style="margin-bottom:8px"><input type="text" name="lt${k}" value="${esc(t)}" placeholder="listen on spotify"><input type="url" name="lu${k}" value="${esc(u)}" placeholder="https://…"></div>`).join("")}
+    <div class="err" id="fErr" hidden></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary">${i < 0 ? "Add post" : "Save"}</button>${i >= 0 ? `<button type="button" class="btn danger ghost" onclick="delNews(${i})">Delete</button>` : ""}</div>
+  </form>`);
+  const f = $("#f");
+  let img = x.img;
+  f.imgPick.onchange = () => {
+    $("#upWrap").hidden = f.imgPick.value !== "__upload";
+    if (f.imgPick.value && f.imgPick.value !== "__upload") { img = f.imgPick.value; $("#imgPrev").innerHTML = `<img src="${coverURL(img)}" alt="">`; }
+  };
+  f.up.onchange = async () => {
+    const file = f.up.files[0]; if (!file) return;
+    const blob = await resizeJpeg(file, 900);
+    const path = `images/news/${stamp()}.jpg`;
+    await addUpload(path, blob);
+    img = `${SITE}/${path}`;
+    $("#imgPrev").innerHTML = `<img src="${uploads.get(path).url}" alt=""> will be uploaded when you publish`;
+  };
+  f.onsubmit = e => {
+    e.preventDefault();
+    const err = t => { $("#fErr").textContent = t; $("#fErr").hidden = false; };
+    const L = links.map((_, k) => [f[`lt${k}`].value.trim(), f[`lu${k}`].value.trim()]).filter(([t, u]) => t && u);
+    if (!L.length) return err("Add at least one link (for example, listen on spotify).");
+    if (!img) return err("Choose a picture.");
+    const rec = { date: toDot(f.date.value), type: f.type.value, title: f.title.value.trim() };
+    if (f.jaTitle.value.trim()) rec.jaTitle = f.jaTitle.value.trim();
+    if (f.en.value.trim()) rec.en = f.en.value.trim();
+    rec.ja = f.ja.value.trim(); rec.img = img;
+    const vid = vimeoId(f.vimeo.value); if (vid) rec.vimeo = vid;
+    if (x.video) { rec.video = x.video; rec.poster = x.poster; }
+    rec.links = L;
+    if (i < 0) data.news.push(rec); else data.news[i] = rec;
+    data.news.sort((a, b) => b.date.localeCompare(a.date));
+    toast("Saved. Tap Publish to update the site.");
+    after();
+  };
+}
+function delNews(i) { if (!confirm(`Delete “${data.news[i].title}”?`)) return; data.news.splice(i, 1); after(); }
+
+/* ---------------- music videos ---------------- */
+const LABELS = ["official music video", "official visual", "official visual teaser", "live video", "lyric video"];
+function editVideo(i) {
+  const x = i < 0 ? { song: data.releases[0]?.title || "", name: "", label: "official music video", uploaded: today(), isNew: true } : clone(data.videos[i]);
+  const src = x.vimeo ? "vimeo" : x.file ? "file" : "vimeo";
+  openSheet(`${sheetHead(i < 0 ? "New music video" : "Edit music video")}
+  <form id="f" class="card">
+    <label><span>Song</span><select name="song">${data.releases.map(r => `<option ${slug(r.title) === slug(x.song) ? "selected" : ""}>${esc(r.title)}</option>`).join("")}</select></label>
+    <label><span>Kind of video</span><select name="label">${LABELS.map(l => `<option ${x.label === l ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    <label><span>Where the video plays from</span><select name="src"><option value="vimeo" ${src === "vimeo" ? "selected" : ""}>Vimeo link (best for long videos)</option><option value="file" ${src === "file" ? "selected" : ""}>Upload an MP4 file (short clips)</option></select></label>
+    <div id="vimeoBox"><label><span>Vimeo link</span><input type="url" name="vimeo" value="${x.vimeo ? "https://vimeo.com/" + x.vimeo : ""}" placeholder="https://vimeo.com/…"></label></div>
+    <div id="fileBox" hidden><label><span>Video file (MP4, under 50 MB)</span><input type="file" name="file" accept="video/mp4,video/quicktime,video/*"></label>
+      <label><span>Cover picture (optional; otherwise a frame from the video is used)</span><input type="file" name="poster" accept="image/*"></label></div>
+    <div class="preview" id="vPrev">${x.poster ? `<img src="${esc(preview(x.poster))}" alt="">` : ""}</div>
+    <label><span>Credits (English, optional)</span><input type="text" name="cen" value="${esc(x.creditsEn || "")}" placeholder="Director: … · Producer: …"></label>
+    <label><span>Credits (日本語, optional)</span><input type="text" name="cja" value="${esc(x.creditsJa || "")}"></label>
+    <label class="check"><input type="checkbox" name="isNew" ${x.isNew ? "checked" : ""}> Show a “new” badge</label>
+    <div class="err" id="fErr" hidden></div>
+    <div class="row" style="margin-top:12px"><button class="btn primary">${i < 0 ? "Add video" : "Save"}</button>${i >= 0 ? `<button type="button" class="btn danger ghost" onclick="delVideo(${i})">Delete</button>` : ""}</div>
+  </form>`);
+  const f = $("#f");
+  const sync = () => { $("#vimeoBox").hidden = f.src.value !== "vimeo"; $("#fileBox").hidden = f.src.value !== "file"; };
+  f.src.onchange = sync; sync();
+  let got = {};
+  f.vimeo.onchange = async () => {
+    const id = vimeoId(f.vimeo.value); if (!id) return;
+    $("#vPrev").textContent = "Getting the video details from Vimeo…";
+    const j = await vimeoInfo(id);
+    if (j) { got = { poster: (j.thumbnail_url || "").replace(/_\d+x\d+/, "_1280x720").replace(/-d_\d+x\d+/, "-d_1280x720"), dur: j.duration, w: j.width, h: j.height, title: j.title };
+      $("#vPrev").innerHTML = got.poster ? `<img src="${got.poster}" alt=""> ${esc(j.title || "")}` : esc(j.title || ""); }
+    else $("#vPrev").textContent = "Couldn't read that Vimeo link. Check that the video is public or unlisted with embedding allowed.";
+  };
+  f.file.onchange = async () => {
+    const file = f.file.files[0]; if (!file) return;
+    if (file.size > 95e6) { alert("This file is over 95 MB, which GitHub can't take. Upload it to Vimeo and use the link instead."); f.file.value = ""; return; }
+    if (file.size > 50e6 && !confirm("This file is large, so the site will load it slowly. Vimeo is better for long videos. Use it anyway?")) { f.file.value = ""; return; }
+    $("#vPrev").textContent = "Reading the video…";
+    try { const v = await videoInfo(file); got = { file, posterBlob: v.poster, dur: v.dur, w: v.w, h: v.h }; $("#vPrev").innerHTML = `<img src="${URL.createObjectURL(v.poster)}" alt=""> ${Math.round(v.dur)} seconds`; }
+    catch (e) { $("#vPrev").textContent = e.message; }
+  };
+  f.onsubmit = async e => {
+    e.preventDefault();
+    const err = t => { $("#fErr").textContent = t; $("#fErr").hidden = false; };
+    const song = data.releases.find(r => r.title === f.song.value), sl = slug(song.title);
+    if (data.videos.some((v, k) => k !== i && slug(v.song) === sl)) return err("This song already has a music video. Edit that one instead.");
+    const display = sl === "4am" ? "4AM" : song.title;
+    const rec = { song: song.title, name: display, label: f.label.value };
+    const keep = i >= 0 && f.src.value === src;
+    if (f.src.value === "vimeo") {
+      const id = vimeoId(f.vimeo.value); if (!id) return err("Paste the Vimeo link.");
+      rec.vimeo = id;
+      rec.poster = got.poster || (keep && x.vimeo === id ? x.poster : "");
+      if (!rec.poster) { const j = await vimeoInfo(id); rec.poster = j?.thumbnail_url || ""; got.dur = j?.duration; got.w = j?.width; got.h = j?.height; }
+      if (!rec.poster) return err("Couldn't get the cover from Vimeo. Check the link.");
+      rec.w = got.w || x.w || 1280; rec.h = got.h || x.h || 720;
+      rec.dur = got.dur ? isoDur(got.dur) : (x.dur || undefined);
+    } else {
+      if (got.file) {
+        busy(true, "Preparing the video…");
+        const base = `images/videos/${sl}-${stamp()}`;
+        uploads.set(base + ".mp4", { b64: await fileToB64(got.file), url: URL.createObjectURL(got.file) });
+        const posterBlob = f.poster.files[0] ? await resizeJpeg(f.poster.files[0], 1280) : got.posterBlob;
+        await addUpload(base + ".jpg", posterBlob);
+        busy(false);
+        rec.file = base + ".mp4"; rec.poster = base + ".jpg"; rec.w = got.w; rec.h = got.h; rec.dur = isoDur(got.dur);
+      } else if (keep) {
+        rec.file = x.file; rec.poster = x.poster; rec.w = x.w; rec.h = x.h; rec.dur = x.dur;
+        if (f.poster.files[0]) { const p = `images/videos/${sl}-${stamp()}.jpg`; await addUpload(p, await resizeJpeg(f.poster.files[0], 1280)); rec.poster = p; }
+      } else return err("Choose the video file.");
+    }
+    rec.title = x.title && keep ? x.title : `${display} by anaccelle (${f.label.value.replace(/\b\w/g, c => c.toUpperCase())})`;
+    if (x.description && keep) rec.description = x.description;
+    rec.uploaded = x.uploaded || today();
+    if (f.cen.value.trim()) rec.creditsEn = f.cen.value.trim();
+    if (f.cja.value.trim()) rec.creditsJa = f.cja.value.trim();
+    if (f.isNew.checked) rec.isNew = true;
+    if (x.vimeoLink) rec.vimeoLink = x.vimeoLink;
+    if (keep && x.montage) rec.montage = true;
+    if (rec.isNew) data.videos.forEach(v => delete v.isNew);
+    if (i < 0) data.videos.push(rec); else data.videos[i] = rec;
+    toast("Saved. Tap Publish to update the site.");
+    after();
+  };
+}
+function delVideo(i) { if (!confirm(`Remove the “${data.videos[i].name}” video from the site?`)) return; data.videos.splice(i, 1); after(); }
+
+/* ---------------- visuals ---------------- */
+function vRow(r, d) { move(data.visuals, r, d); render(); }
+function vClip(r, k, d) {
+  const rows = data.visuals, row = rows[r], j = k + d;
+  if (j >= 0 && j < row.length) move(row, k, d);
+  else { const t = rows[r + d]; if (!t) return; if (t.length >= 3) return toast("That row already has 3 clips."); const [c] = row.splice(k, 1); d > 0 ? t.unshift(c) : t.push(c); }
+  data.visuals = rows.filter(x => x.length); render();
+}
+function vDel(r, k) { if (!confirm("Remove this clip from the visuals page?")) return; data.visuals[r].splice(k, 1); data.visuals = data.visuals.filter(x => x.length); render(); }
+async function vAdd(r, file) {
+  if (!file) return;
+  if (file.size > 40e6) return alert("Please use a shorter clip (under 40 MB).");
+  busy(true, "Reading the clip…");
+  try {
+    const v = await videoInfo(file);
+    const base = `images/visuals/admin/${stamp()}`;
+    uploads.set(base + ".mp4", { b64: await fileToB64(file), url: URL.createObjectURL(file) });
+    await addUpload(base + ".jpg", v.poster);
+    data.visuals[r].push({ video: base + ".mp4", poster: base + ".jpg", v: 1 });
+    busy(false); toast("Clip added. Tap Publish to update the site."); render();
+  } catch (e) { busy(false); alert(e.message); }
+}
+
+/* ---------------- photos ---------------- */
+async function replacePhoto(k, file) {
+  if (!file) return;
+  const p = data.photos[k];
+  busy(true, "Resizing the photo…");
+  try {
+    await addUpload(p.file, await resizeJpeg(file, p.width));
+    await addUpload(p.fileSm, await resizeJpeg(file, p.widthSm, .84));
+    p.v = (saved.photos[k].v || 1) + 1;
+    busy(false); toast("Photo ready. Tap Publish to put it on the site."); render();
+  } catch (e) { busy(false); alert("This photo can't be read here. Try a JPEG or PNG."); }
+}
+
+/* ---------------- start ---------------- */
+$("#tabs").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; tab = b.dataset.tab; render(); scrollTo(0, 0); });
+$("#publishBtn").onclick = () => publish();
+$("#signOut").onclick = e => { e.preventDefault(); if (dirty() && !confirm("You have changes that aren't published. Sign out anyway?")) return; localStorage.removeItem(KEY); location.reload(); };
+addEventListener("beforeunload", e => { if (dirty()) { e.preventDefault(); e.returnValue = ""; } });
+$("#loginForm").onsubmit = async e => { e.preventDefault(); token = $("#tokenIn").value.trim(); await start(true); };
+async function start(fromLogin) {
+  try {
+    busy(true, "Signing in…");
+    const repo = await gh("");
+    if (!repo.permissions || !repo.permissions.push) throw Object.assign(new Error("read-only"), { status: 403 });
+    data = await loadData(); saved = clone(data);
+    localStorage.setItem(KEY, token);
+    $("#loginView").hidden = true; $("#appView").hidden = false;
+    busy(false); render();
+  } catch (e) {
+    busy(false);
+    $("#loginView").hidden = false; $("#appView").hidden = true;
+    if (fromLogin) { $("#loginErr").hidden = false; $("#loginErr").textContent = e.status === 401 ? "That key didn't work. Check that you copied all of it." : e.status === 403 || e.status === 404 ? "This key can't edit anaccelle/anaccelle.github.io. Give it Contents: Read and write for that repository." : "Couldn't connect. Check your internet and try again."; }
+    else if (e.status === 401) localStorage.removeItem(KEY);
+  }
+}
+token = localStorage.getItem(KEY) || "";
+if (token) start(false); else $("#loginView").hidden = false;
+</script>
+</body>
+</html>

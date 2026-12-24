@@ -2,4 +2,6 @@ User-agent: *
 Allow: /
 Disallow: /src/
 Disallow: /tools/
+Disallow: /admin/
+Disallow: /data/
 Sitemap: https://anaccelle.com/sitemap.xml
