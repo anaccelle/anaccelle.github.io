@@ -61,7 +61,8 @@ function render(o) {
   const kindEn = o.kindEn || (debut ? 'debut single' : 'single'), kindJa = o.kindJa || (debut ? 'デビューシングル' : 'シングル');
   const newer = i === undefined ? null : releases[i - 1], older = i === undefined ? null : releases[i + 1];
   const artist = o.artist || 'anaccelle';
-  const title = T(`${name} | ${artist}`, `${name}（${kindJa}）| ${artist}`);
+  const yr = iso(d).slice(0, 4), kindCap = kindEn[0].toUpperCase() + kindEn.slice(1);
+  const title = T(`${name} by ${artist} | ${kindCap} (${yr})`, `${name}（${yr}年${kindJa}）| ${artist}${o.artist ? '' : '（アナシーシェル）'}`);
   const desc = T(o.descEn || `“${name}” is ${debut ? 'the' : 'a'} ${kindEn} by Japanese American singer-songwriter anaccelle, released ${en(d)}.`,
                  o.desc || `anaccelle（アナシーシェル）の${kindJa}「${name}」（${ja(d)}リリース）。ニュージャージー州生まれ・アトランタ育ちの日系アメリカ人シンガーソングライター。`);
   const ld = {
