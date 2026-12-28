@@ -1,46 +1,5 @@
 [
   {
-    "date": "2026.12.27",
-    "type": "video",
-    "title": "The official music video for “m!nd” is out now!",
-    "jaTitle": "「m!nd」のオフィシャルミュージックビデオを公開！",
-    "en": "Directed by HIRO EDWARD SATO and produced by Silver Fox Production ATL, Inc.",
-    "ja": "2026年12月27日、「m!nd」のオフィシャルミュージックビデオを公開しました。監督：HIRO EDWARD SATO、MV制作：Silver Fox Production ATL, Inc.。",
-    "img": "dbca564fb3140b3b5f978f83",
-    "video": "images/mind-mv.mp4?v=1",
-    "poster": "images/mind-mv.jpg?v=1",
-    "links": [
-      [
-        "watch the video",
-        "https://anaccelle.com/videos#mind"
-      ],
-      [
-        "listen on spotify",
-        "https://open.spotify.com/album/7uCJtEO5ybdSsC7t40Bc6D"
-      ]
-    ]
-  },
-  {
-    "date": "2026.12.23",
-    "type": "video",
-    "title": "The official music video for “stay” is out now!",
-    "jaTitle": "「stay」のオフィシャルミュージックビデオを公開！",
-    "en": "Directed by HIRO EDWARD SATO and produced by Silver Fox Production ATL, Inc. Song produced by LYNN.",
-    "ja": "2026年12月23日、「stay」のオフィシャルミュージックビデオを公開しました。監督：HIRO EDWARD SATO、MV制作：Silver Fox Production ATL, Inc.、楽曲プロデュース：LYNN。",
-    "img": "3f94d5eb5e59c8b80c98e016",
-    "vimeo": "1257587664",
-    "links": [
-      [
-        "watch on vimeo",
-        "https://vimeo.com/1257587664"
-      ],
-      [
-        "listen on spotify",
-        "https://open.spotify.com/album/3YRRlcMiPBgzgPePpOeACA"
-      ]
-    ]
-  },
-  {
     "date": "2026.10.20",
     "type": "release",
     "title": "New single “m!nd” is out now!",
@@ -51,7 +10,9 @@
         "listen on spotify",
         "https://open.spotify.com/album/7uCJtEO5ybdSsC7t40Bc6D"
       ]
-    ]
+    ],
+    "video": "images/mind-mv.mp4?v=1",
+    "poster": "images/mind-mv.jpg?v=1"
   },
   {
     "date": "2026.09.19",
@@ -110,7 +71,9 @@
         "listen on spotify",
         "https://open.spotify.com/album/1J7PU7oMeteNnibPbd323m"
       ]
-    ]
+    ],
+    "video": "images/lately-mv.mp4?v=1",
+    "poster": "images/lately-mv.jpg?v=1"
   },
   {
     "date": "2026.06.30",
@@ -161,10 +124,15 @@
     "img": "3f94d5eb5e59c8b80c98e016",
     "links": [
       [
+        "watch on vimeo",
+        "https://vimeo.com/1257587664"
+      ],
+      [
         "listen on spotify",
         "https://open.spotify.com/album/3YRRlcMiPBgzgPePpOeACA"
       ]
-    ]
+    ],
+    "vimeo": "1257587664"
   },
   {
     "date": "2025.12.26",
