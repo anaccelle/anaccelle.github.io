@@ -142,13 +142,15 @@ const SPOTS = [
 ];
 const mobile = () => innerWidth < 760;
 
-// extra animation clips shown with a photo row: row index -> clip numbers
-// four anaccelle words, animation clips only (photos are kept in /images/visuals for later)
+// photo words first (3 photos each), then the animation clip words
 const CLIPS = [[{"video":"/images/visuals/v3/07.mp4","videoSm":"/images/visuals/v3/07-sm.mp4","poster":"/images/visuals/v3/07.jpg","posterSm":"/images/visuals/v3/07-sm.jpg","v":1},{"video":"/images/visuals/v3/03.mp4","videoSm":"/images/visuals/v3/03-sm.mp4","poster":"/images/visuals/v3/03.jpg","posterSm":"/images/visuals/v3/03-sm.jpg","v":1},{"video":"/images/visuals/v3/05.mp4","videoSm":"/images/visuals/v3/05-sm.mp4","poster":"/images/visuals/v3/05.jpg","posterSm":"/images/visuals/v3/05-sm.jpg","v":1}],[{"video":"/images/visuals/v3/02.mp4","videoSm":"/images/visuals/v3/02-sm.mp4","poster":"/images/visuals/v3/02.jpg","posterSm":"/images/visuals/v3/02-sm.jpg","v":1},{"video":"/images/visuals/v3/04.mp4","videoSm":"/images/visuals/v3/04-sm.mp4","poster":"/images/visuals/v3/04.jpg","posterSm":"/images/visuals/v3/04-sm.jpg","v":1}],[{"video":"/images/visuals/v3/01.mp4","videoSm":"/images/visuals/v3/01-sm.mp4","poster":"/images/visuals/v3/01.jpg","posterSm":"/images/visuals/v3/01-sm.jpg","v":1},{"video":"/images/visuals/v3/06.mp4","videoSm":"/images/visuals/v3/06-sm.mp4","poster":"/images/visuals/v3/06.jpg","posterSm":"/images/visuals/v3/06-sm.jpg","v":1}],[{"video":"/images/visuals/v3/08.mp4","videoSm":"/images/visuals/v3/08-sm.mp4","poster":"/images/visuals/v3/08.jpg","posterSm":"/images/visuals/v3/08-sm.jpg","v":1},{"video":"/images/visuals/v3/09.mp4","videoSm":"/images/visuals/v3/09-sm.mp4","poster":"/images/visuals/v3/09.jpg","posterSm":"/images/visuals/v3/09-sm.jpg","v":1}]];
 // phones get lighter 540px clips and load them right away, so a tap shows them at once
 const SM = matchMedia("(max-width:760px), (hover:none)").matches ? "-sm" : "";
 const stack = document.getElementById("stack");
-stack.innerHTML = CLIPS.map((g,r) => `<div class="row" data-r="${r}" data-n="${g.length}"><button class="word">anaccelle</button><div class="pops">${
+const photoRows = Array.from({length:ROWS}, (_,r) => `<div class="row" data-r="${r}" data-p="1"><button class="word">anaccelle</button><div class="pops">${
+  photos.slice(r*PER, r*PER+PER).map((p,k) => { const i = r*PER+k; return `<figure class="pop" data-i="${i}" data-k="${k}"><img src="${src(i,true)}" width="800" height="${Math.round(800*p.h/p.w)}" alt="anaccelle photo ${i+1}" loading="lazy"></figure>`; }).join("")
+}</div></div>`).join("");
+stack.innerHTML = photoRows + CLIPS.map((g,r) => `<div class="row" data-r="${r}" data-n="${g.length}"><button class="word">anaccelle</button><div class="pops">${
   g.map((c,k) => `<figure class="pop vid" data-k="${k}"><video src="${(SM && c.videoSm) || c.video}?v=${c.v||1}" poster="${(SM && c.posterSm) || c.poster}?v=${c.v||1}" width="960" height="540" muted loop playsinline preload="${SM ? "auto" : "none"}" aria-label="anaccelle animation ${r*3+k+1}"></video></figure>`).join("")
 }</div></div>`).join("");
 const rows = [...stack.querySelectorAll(".row")];
@@ -161,7 +163,9 @@ const LAYOUT = {
 function place(){
   const L = mobile() ? LAYOUT.mob : LAYOUT.desk;
   rows.forEach(row => {
-    const n = +row.dataset.n, set = n === 1 ? L[1](+row.dataset.r) : L[n];
+    const n = +row.dataset.n, set = row.dataset.p
+      ? SPOTS[+row.dataset.r % SPOTS.length].map(([x,y,w]) => mobile() ? [x*.5, y*1.2, w*1.9] : [x,y,w])
+      : n === 1 ? L[1](+row.dataset.r) : L[n];
     row.querySelectorAll(".pop").forEach(el => {
       const [x,y,w] = set[+el.dataset.k];
       el.style.setProperty("--x", `${x}vw`);
@@ -227,7 +231,7 @@ stack.querySelectorAll(".word").forEach(w => io.observe(w));
 
 /* ---------- viewer ---------- */
 const lb = document.getElementById("lb"), img = document.getElementById("lbImg"), strip = document.getElementById("lbStrip");
-// photo viewer stays ready for when photos come back; build its thumbnails only if a photo is on the page
+// thumbnails for the photo viewer
 strip.innerHTML = document.querySelector(".pop[data-i]") ? photos.map((_,i) => `<button aria-label="photo ${i+1}"><img src="${src(i,true)}" alt="" loading="lazy"></button>`).join("") : "";
 const thumbs = [...strip.children];
 let cur = 0;
