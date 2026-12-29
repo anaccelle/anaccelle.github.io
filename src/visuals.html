@@ -7,13 +7,13 @@
 
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>{%en%}Visuals | anaccelle{%ja%}ビジュアル | anaccelle（アナシーシェル）{%/%}</title>
-<meta name="description" content="{%en%}Visuals of Japanese American singer-songwriter anaccelle: animation clips and art.{%ja%}anaccelle（アナシーシェル）のビジュアル。アニメーション映像とアートワーク。{%/%}">
+<meta name="description" content="{%en%}Visuals of Japanese American singer-songwriter anaccelle: photo gallery.{%ja%}anaccelle（アナシーシェル）のビジュアル。写真ギャラリー。{%/%}">
 <link rel="canonical" href="https://anaccelle.com/visuals">
 <meta property="og:site_name" content="{%en%}anaccelle{%ja%}anaccelle 公式サイト{%/%}">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ja_JP">
 <meta property="og:title" content="{%en%}Visuals | anaccelle{%ja%}ビジュアル | anaccelle（アナシーシェル）{%/%}">
-<meta property="og:description" content="{%en%}Visuals of Japanese American singer-songwriter anaccelle: animation clips and art.{%ja%}anaccelle（アナシーシェル）のビジュアル。アニメーション映像とアートワーク。{%/%}">
+<meta property="og:description" content="{%en%}Visuals of Japanese American singer-songwriter anaccelle: photo gallery.{%ja%}anaccelle（アナシーシェル）のビジュアル。写真ギャラリー。{%/%}">
 <meta property="og:url" content="https://anaccelle.com/visuals">
 <meta property="og:image" content="https://anaccelle.com/images/ogp.jpg?v=1">
 <meta property="og:image:width" content="1200">
@@ -133,7 +133,7 @@ const SPOTS = [
 const mobile = () => innerWidth < 760;
 
 // photo words first (3 photos each), then the animation clip words
-/*@data clips*/const CLIPS = [[{"video":"images/visuals/v3/07.mp4","videoSm":"images/visuals/v3/07-sm.mp4","poster":"images/visuals/v3/07.jpg","posterSm":"images/visuals/v3/07-sm.jpg","v":1},{"video":"images/visuals/v3/03.mp4","videoSm":"images/visuals/v3/03-sm.mp4","poster":"images/visuals/v3/03.jpg","posterSm":"images/visuals/v3/03-sm.jpg","v":1},{"video":"images/visuals/v3/05.mp4","videoSm":"images/visuals/v3/05-sm.mp4","poster":"images/visuals/v3/05.jpg","posterSm":"images/visuals/v3/05-sm.jpg","v":1}],[{"video":"images/visuals/v3/02.mp4","videoSm":"images/visuals/v3/02-sm.mp4","poster":"images/visuals/v3/02.jpg","posterSm":"images/visuals/v3/02-sm.jpg","v":1},{"video":"images/visuals/v3/04.mp4","videoSm":"images/visuals/v3/04-sm.mp4","poster":"images/visuals/v3/04.jpg","posterSm":"images/visuals/v3/04-sm.jpg","v":1}],[{"video":"images/visuals/v3/01.mp4","videoSm":"images/visuals/v3/01-sm.mp4","poster":"images/visuals/v3/01.jpg","posterSm":"images/visuals/v3/01-sm.jpg","v":1},{"video":"images/visuals/v3/06.mp4","videoSm":"images/visuals/v3/06-sm.mp4","poster":"images/visuals/v3/06.jpg","posterSm":"images/visuals/v3/06-sm.jpg","v":1}],[{"video":"images/visuals/v3/08.mp4","videoSm":"images/visuals/v3/08-sm.mp4","poster":"images/visuals/v3/08.jpg","posterSm":"images/visuals/v3/08-sm.jpg","v":1},{"video":"images/visuals/v3/09.mp4","videoSm":"images/visuals/v3/09-sm.mp4","poster":"images/visuals/v3/09.jpg","posterSm":"images/visuals/v3/09-sm.jpg","v":1}]];/*@end*/
+/*@data clips*/const CLIPS = [];/*@end*/
 // phones get lighter 540px clips and load them right away, so a tap shows them at once
 const SM = matchMedia("(max-width:760px), (hover:none)").matches ? "-sm" : "";
 const stack = document.getElementById("stack");
