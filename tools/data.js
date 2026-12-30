@@ -42,7 +42,13 @@ put('src/index.html', 'mvs', `const MVS = [\n${byOldest.map(v => '  ' + js(v.vim
   ? { t: v.sl === '4am' ? '4am' : v.name, vimeo: v.vimeo, poster: v.poster, page: `songs/${v.sl}` }
   : { t: v.sl === '4am' ? '4am' : v.name, file: v.file, poster: v.poster, page: `songs/${v.sl}` })).join(',\n')}\n];\n` +
   `// the background montage (images/mv-montage.mp4) shows these videos, 5 s each; it is a fixed file, so a new video is not in it\nconst MONTAGE = ${js(byOldest.map((v, i) => v.montage ? i : -1).filter(i => i >= 0))};`);
-put('src/index.html', 'mvbuttons', `<div class="mvb">${byOldest.map((v, i) => `<button type="button" data-mv="${i}"><i class="pl"></i>${esc(v.sl === '4am' ? '4am' : v.name)}</button>`).join('')}</div>`);
+// menu link, montage and buttons: left out while there are no music videos
+const has = videos.length > 0;
+put('src/index.html', 'mvlink', has ? '<a href="videos">music videos</a>' : '');
+put('src/index.html', 'mvword', `<a class="word" id="musicWord" href="#music">${has ? 'music videos' : 'music'}</a>`);
+put('src/index.html', 'mvface', !has ? '' : `<video class="facevid" id="musicVid" autoplay muted loop playsinline preload="auto" poster="images/mv-montage.jpg?v=4" aria-hidden="true"></video><nav class="mvmenu" aria-label="music videos"><span class="mvl">${T('watch the videos', 'タップして再生')}</span><div class="mvb">${byOldest.map((v, i) => `<button type="button" data-mv="${i}"><i class="pl"></i>${esc(v.sl === '4am' ? '4am' : v.name)}</button>`).join('')}</div><a class="mvall" href="videos">${T('all music videos →', 'ミュージックビデオ一覧 →')}</a></nav>`);
+// with no videos, /videos sends visitors to the home page
+put('src/videos.html', 'videos-head', has ? '' : '<meta http-equiv="refresh" content="0; url=./"><meta name="robots" content="noindex">');
 
 // videos page: newest song first
 const abs = p => /^https?:/.test(p) ? p : 'https://anaccelle.com/' + p.replace(/\?.*$/, '');
