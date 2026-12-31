@@ -499,6 +499,9 @@
 <!-- Google Analytics 4 -->
 <script async src="https://www.googletagmanager.com/gtag/js?id=G-TBYZGP9JXG"></script>
 <script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag("js",new Date());gtag("config","G-TBYZGP9JXG");</script>
+<script>/* opening cover: once a day per browser */
+try{var d=new Date().toDateString();if(!/[?&]cover=/.test(location.search)&&localStorage.getItem("coverDay")===d)document.documentElement.className+=" nocover";else localStorage.setItem("coverDay",d)}catch(e){}</script>
+<style>.nocover #intro{display:none}</style>
 </head>
 <body>
 
@@ -858,11 +861,11 @@ function onLand(i){
 
 
 /* ---------- opening cover: night city + live time ----------
-   トップページを開く／更新するたびに夜景＋ニューヨーク時刻のカバーが出ます。 */
+   その日の最初の訪問だけ、夜景＋ニューヨーク時刻のカバーが出ます。 */
 (()=>{
   const intro=document.getElementById("intro");
   const forced=+(new URLSearchParams(location.search).get("cover")||0);
-  if(reduce){ intro.remove(); return; }   // トップページを開く・更新するたびにカバーが出ます
+  if(reduce || document.documentElement.classList.contains("nocover")){ intro.remove(); return; }   // カバーは1日1回
   let v;
   // night city (New York) with the live US Eastern time
   // each entry: [cover type, animation clip]  (type 1 = full-screen animation, 0 = night city)
