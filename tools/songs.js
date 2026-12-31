@@ -198,8 +198,9 @@ function render(o) {
     ${o.press ? `<section class="press"><h2>press</h2><ul>${o.press.map(([l, u]) => `<li><a href="${u}" target="_blank" rel="noopener">${l} ↗</a></li>`).join('')}</ul></section>` : ''}
     ${o.i === undefined ? '' : `<nav class="pn">${nav(older, T('previous', '前の曲'))}${nav(newer, T('next', '次の曲'))}</nav>`}
   </article>
-  <footer><a href="../">home</a><a href="../about">about</a><a href="../news">news</a><br>© 2026 anaccelle<span class="credit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></footer>
+  <footer><a href="../">home</a><a href="../about">about</a><a href="../news">news</a><br>© <span id="yr">2026</span> anaccelle<span class="credit">Website designed &amp; developed by <a href="https://silverfoxpro.com/" target="_blank" rel="noopener">Silver Fox Production ATL, Inc.</a></span></footer>
 </main>
+<script>document.getElementById("yr").textContent=new Date().getFullYear();</script>
 </body>
 </html>
 `;
