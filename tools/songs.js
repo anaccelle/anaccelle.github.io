@@ -24,19 +24,6 @@ const YT = 'https://www.youtube.com/@anaccelle';
 const IG = 'https://www.instagram.com/anaccelle/';
 
 
-// Plain, specific song blurbs: which single it is in her catalog and when it came out.
-const ORD = ['first','second','third','fourth','fifth','sixth','seventh','eighth','ninth','tenth','eleventh','twelfth','thirteenth','fourteenth','fifteenth','sixteenth','seventeenth','eighteenth','nineteenth','twentieth'];
-const AB = '<a href="../about">anaccelle</a>';
-function songTxtEn(name, d, i) {
-  const n = releases.length - i, latest = i === 0;
-  if (n === 1) return `“${esc(name)}” is ${AB}’s debut single, released ${en(d)}.`;
-  return `“${esc(name)}” is ${AB}’s ${ORD[n - 1] || n + 'th'} single${latest ? ' and her latest release' : ''}, out ${en(d)}.`;
-}
-function songTxtJa(name, d, i) {
-  const n = releases.length - i, latest = i === 0;
-  if (n === 1) return `「${esc(name)}」は${AB}のデビューシングル。${ja(d)}リリース。`;
-  return `「${esc(name)}」は${AB}の${n}枚目のシングル${latest ? 'で、最新作' : ''}。${ja(d)}リリース。`;
-}
 fs.mkdirSync('songs', { recursive: true });
 fs.mkdirSync('ja/songs', { recursive: true });
 const pages = [];
@@ -186,7 +173,7 @@ function render(o) {
         <h1>${esc(name)}</h1>
         <p class="by">${esc(artist)}</p>
         <p class="date"><time datetime="${iso(d)}">${d}</time></p>
-        <p class="txt">${T(o.en || songTxtEn(name, d, i), o.jaTxt || songTxtJa(name, d, i))}</p>
+        ${o.en ? `<p class="txt">${T(o.en, o.jaTxt)}</p>` : ''}
         <div class="acts">
           <a class="sp" href="${AL(id)}" target="_blank" rel="noopener">listen on spotify ↗</a>
           ${(o.links || [['apple music', o.ap ? 'https://music.apple.com/us/album/' + o.ap : APPLE_ARTIST], ['youtube', 'https://music.youtube.com/search?q=' + encodeURIComponent('anaccelle ' + o.t)]]).map(([l, u]) => `<a href="${u}" target="_blank" rel="noopener">${l} ↗</a>`).join('\n          ')}
